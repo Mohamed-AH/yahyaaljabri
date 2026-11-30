@@ -38,7 +38,8 @@ export async function health(env, fetcher = fetch) {
   let key = "";
   r.audio_bucket = await check(async () => (key = (await env.MEDIA.list({ prefix: "audio/", limit: 1 })).objects[0]?.key || ""));
   r.audio_public = key ? await check(async () => (await fetcher(`${MEDIA_HOST}/${key}`, { method: "HEAD", signal: t() })).ok) : "fail";
-  r.timer = env.GH_TOKEN ? "ok" : "no GH_TOKEN";   // informational: the bot and YouTube sync still have GitHub's own schedules
+  r.timer = env.GH_TOKEN ? "ok" : "no GH_TOKEN";
+  r.contact = !env.CONTACT ? "no CONTACT binding" : env.CONTACT_TO ? "ok" : "no CONTACT_TO";   // informational: the contact form's settings   // informational: the bot and YouTube sync still have GitHub's own schedules
   const ok = ["site", "data", "audio_bucket", "audio_public"].every(k => r[k] === "ok");
   return new Response(JSON.stringify({ ok, ...r, time: new Date().toISOString() }), { status: ok ? 200 : 503,
     headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });

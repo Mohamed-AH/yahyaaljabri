@@ -39,8 +39,8 @@ async function fields(req) {
 }
 
 /* JS (fetch, Accept: application/json) gets JSON; a plain form post is sent to /contact/sent/ or /contact/error/ */
-const answer = (req, ok, error = "") => (req.headers.get("accept") || "").includes("application/json")
-  ? new Response(JSON.stringify(ok ? { ok } : { ok, error }), { status: ok ? 200 : error === "busy" ? 429 : 400, headers: { "content-type": "application/json", "cache-control": "no-store" } })
+const answer = (req, ok, error = "", detail = "") => (req.headers.get("accept") || "").includes("application/json")
+  ? new Response(JSON.stringify(ok ? { ok } : { ok, error, ...(detail ? { detail } : {}) }), { status: ok ? 200 : error === "busy" ? 429 : 400, headers: { "content-type": "application/json", "cache-control": "no-store" } })
   : new Response(null, { status: 303, headers: { location: ok ? "/contact/sent/" : `/contact/error/?e=${encodeURIComponent(error)}`, "cache-control": "no-store" } });
 
 export async function contact(req, env, { now = Date.now(), Message } = {}) {
@@ -48,7 +48,7 @@ export async function contact(req, env, { now = Date.now(), Message } = {}) {
   const url = new URL(req.url), origin = req.headers.get("origin");
   if (origin && origin !== url.origin) return new Response("forbidden", { status: 403 });
   if (+(req.headers.get("content-length") || 0) > 20000) return answer(req, false, "size");
-  if (!env.CONTACT || !env.CONTACT_TO) { console.log("contact: CONTACT binding or CONTACT_TO secret missing"); return answer(req, false, "off"); }
+  if (!env.CONTACT || !env.CONTACT_TO) { console.log("contact: CONTACT binding or CONTACT_TO secret missing"); return answer(req, false, "off", !env.CONTACT ? "no CONTACT binding" : "no CONTACT_TO secret"); }
   let f; try { f = await fields(req); } catch { return answer(req, false, "bad"); }
   if (f.website) return answer(req, true);                                          // the hidden field: a bot
   const t = +f.t; if (t && now - t < LIMITS.minMs) return answer(req, true);       // filled in under 3 seconds: a bot
@@ -58,6 +58,9 @@ export async function contact(req, env, { now = Date.now(), Message } = {}) {
   try {
     const EM = Message || (await import("cloudflare:email")).EmailMessage;
     await env.CONTACT.send(new EM(FROM, env.CONTACT_TO, mime({ v, to: env.CONTACT_TO, ip })));
-  } catch (e) { console.log("contact: send failed: " + (e && e.message)); return answer(req, false, "send"); }
+  } catch (e) {   // Cloudflare's reason (e.g. an unverified destination) is shown as a short code so the owner can fix the setup
+    const why = String((e && e.message) || e).replace(/[^\w .:@()-]/g, " ").slice(0, 160);
+    console.log("contact: send failed: " + why); return answer(req, false, "send", why);
+  }
   return answer(req, true);
 }

@@ -41,7 +41,8 @@ function contactForm() {
       const r = await fetch("/contact", { method: "POST", headers: { accept: "application/json" }, body: new URLSearchParams(new FormData(f)) });
       const j = await r.json().catch(() => ({}));
       if (j.ok) { f.reset(); f.elements.t.value = String(Date.now()); say("sent", "ok"); }
-      else say(oneOf(j.error, ["name", "email", "message", "busy"], "fail"), "bad");
+      else { const k = oneOf(j.error, ["name", "email", "message", "busy"], "fail"); say(k, "bad");
+        if (k === "fail") st.append(` (${String(j.error || r.status).slice(0, 12)}${j.detail ? ": " + String(j.detail).slice(0, 160) : ""})`); }   // the reason, for whoever sets up the form
     } catch { say("net", "bad"); }
     btn.disabled = false; st.scrollIntoView({ block: "center" });
   });
