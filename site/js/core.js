@@ -22,7 +22,7 @@ export const LINKS = [
   { t: "كل حسابات الشيخ", s: "كل الحسابات", k: "link", h: "https://linkfly.to/Skhyahiaaljaberi" },
 ];
 /* «تواصل معنا» (footer): the address the team gave. Empty = no button. CONTACT_EMAIL in the build environment overrides it (previews). */
-export const CONTACT_EMAIL = ((typeof process !== "undefined" && process.env && process.env.CONTACT_EMAIL) || "").trim();
+export const CONTACT_EMAIL = ((typeof process !== "undefined" && process.env && process.env.CONTACT_EMAIL) || "contact@yaljabri.com").trim();
 
 /* ───────── Site structure ─────────  Every series belongs to one section (series.sec). Books are their own collection. */
 export const SECTIONS = [
