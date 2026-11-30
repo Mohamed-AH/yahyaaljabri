@@ -421,6 +421,7 @@
   "note": "team review 2026-10-10 (possible other speakers): title completed"
  },
  "jabiri-634": {
+  "same_as": "jabrih-806",
   "series": "fatawa",
   "note": "moshif 2026-10-11 img 20: same Q&A as jabrih-806 (duplicate)",
   "publish": false
@@ -689,6 +690,7 @@
   "note": "moshif 2026-10-27: clips of «خطبة الدفاع عن الصحابة», own series"
  },
  "jabiri-4655": {
+  "same_as": "jabiri-4664",
   "publish": false,
   "note": "moshif 2026-10-27: record.ogg of 1h42 is the first مفتاح دار السعادة lesson (same length as jabiri-4664); «خطيب الجمعة» was the poster before it"
  },
@@ -752,10 +754,12 @@
   "note": "2026-11-16 catch-up: from the caption"
  },
  "jabiri-4876": {
+  "same_as": "jabiri-4867",
   "publish": false,
   "note": "moshif 2026-11-16: same audio as jabiri-4867 (الدرس الرابع من حادي الأرواح); hidden"
  },
  "jabiri-3987": {
+  "same_as": "jabiri-3964",
   "publish": false,
   "note": "moshif 2026-11-20: another copy of jabiri-3964 (تفسير ابن كثير البقرة ٢١٦–٢٢٠); hidden. Was folded into jabiri-3958 until the importer stopped joining files of different lengths"
  },
@@ -767,5 +771,60 @@
   "title": "تلاوة صلاة الجمعة ١٠ جمادى الآخرة ١٤٤٨هـ",
   "series": "tilawa",
   "note": "moshif 2026-11-20: «New Recording 161» is the Friday prayer recitation (posted with the khutbah jabiri-4956)"
+ },
+ "aljabri013-265": {
+  "publish": false,
+  "same_as": "jabrih-43",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabrih-43, which stays; hidden"
+ },
+ "aljabri013-266": {
+  "publish": false,
+  "same_as": "jabrih-45",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabrih-45, which stays; hidden"
+ },
+ "aljabri013-267": {
+  "publish": false,
+  "same_as": "jabrih-47",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabrih-47, which stays; hidden"
+ },
+ "aljabri013-683": {
+  "publish": false,
+  "same_as": "jabrih-583",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabrih-583, which stays; hidden"
+ },
+ "jabrih-822": {
+  "publish": false,
+  "same_as": "aljabri013-702",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as aljabri013-702, which stays; hidden"
+ },
+ "aljabri013-708": {
+  "publish": false,
+  "same_as": "jabiri-551",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-551, which stays; hidden"
+ },
+ "aljabri013-723": {
+  "publish": false,
+  "same_as": "jabrih-927",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabrih-927, which stays; hidden"
+ },
+ "aljabri013-725": {
+  "publish": false,
+  "same_as": "jabiri-753",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-753, which stays; hidden"
+ },
+ "jabrih-600": {
+  "publish": false,
+  "same_as": "jabiri-421",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-421, which stays; hidden"
+ },
+ "jabiri-598": {
+  "publish": false,
+  "same_as": "jabiri-481",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-481, which stays; hidden"
+ },
+ "jabiri-715": {
+  "publish": false,
+  "same_as": "jabiri-707",
+  "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-707, which stays; hidden"
  }
 }
