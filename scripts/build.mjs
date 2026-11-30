@@ -43,7 +43,7 @@ write("data/library.json", JSON.stringify(applyMedia(LIB, MEDIA)));   // the one
 const routes = ["/", "/library/", "/search/"];
 if (DB.books.length) routes.push("/books/");
 if (state.bio) routes.push("/about/");
-routes.push("/announcements/", "/tazkiyat/");
+routes.push("/announcements/", "/tazkiyat/", "/contact/", "/contact/sent/", "/contact/error/");
 if (SCHEDULE.items.length) routes.push("/schedule/");
 for (const s of SECTIONS) if (s.id !== "books" && !isFlat(s.id) && DB.series.some(x => x.sec === s.id)) routes.push(`/section/${s.id}/`);
 for (const s of DB.series) routes.push(href.series(s.id));

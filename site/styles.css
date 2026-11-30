@@ -362,6 +362,37 @@ body.has-dock{padding-bottom:80px}
   .foot .foot-base-in{flex-direction:column;padding-top:14px;padding-bottom:34px}
 }
 
+/* ───────── Contact form (/contact/) ───────── */
+.cf-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;margin-top:32px}
+.cf-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.cf-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.cf-f{margin-bottom:18px}
+.cf-f label{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
+.cf-f .opt{font-weight:400;color:var(--mute)}
+.cf-f small{display:block;margin-top:5px;color:var(--mute);font-size:13.5px}
+.cf input,.cf textarea{display:block;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;transition:border-color .2s,box-shadow .2s}
+.cf input[dir=ltr]{text-align:left}
+.cf textarea{resize:vertical;min-height:160px}
+.cf input:focus,.cf textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(184,134,42,.22)}
+.cf-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* no flex on <button> (old iOS): the inner span lays out the icon */
+.cf-go .cf-send{display:inline-block;padding:11px 26px;font-size:16px;text-align:center}
+.cf-send-in{display:inline-flex;align-items:center;gap:8px}
+.cf-go .cf-send:disabled{opacity:.6;cursor:wait}
+.cf-st:empty{display:none}
+.cf-st{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--hover);font-weight:500}
+.cf-st.ok{background:#e6f2ea;color:#14532d}
+.cf-st.bad{background:#fbeaea;color:#7f1d1d}
+:root[data-theme=dark] .cf-st.ok{background:#12301f;color:#bfe6cc}
+:root[data-theme=dark] .cf-st.bad{background:#3a1717;color:#f5c2c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cf-st.ok{background:#12301f;color:#bfe6cc}:root:not([data-theme=light]) .cf-st.bad{background:#3a1717;color:#f5c2c2}}
+.cf-side{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--mute);font-size:15px}
+.cf-h{font-size:16px;color:var(--ink);margin-bottom:4px}
+.cf-side .soc{margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.cf-side .soc a{color:var(--mute)}
+@media(max-width:900px){.cf-wrap{grid-template-columns:minmax(0,1fr);margin-top:22px}.cf-side .soc{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:640px){.cf-card{padding:20px 16px}.cf-row{grid-template-columns:minmax(0,1fr)}.cf-go .cf-send{width:100%}}
+
 /* ───────── Drawer (hamburger menu) ───────── */
 body.lock{overflow:hidden}
 .scrim{position:fixed;inset:0;background:rgba(5,15,11,.6);z-index:150;animation:fade .3s both}

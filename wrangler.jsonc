@@ -4,8 +4,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "yahyaaljabri",
   "compatibility_date": "2026-10-01",
-  // worker/index.js only handles /dl/* (audio downloads from R2 under the lesson's title), /health (uptime monitor) and /bot (the
-  // announcements bot's Telegram webhook, worker/bot.js); everything else is dist/.
+  // worker/index.js only handles /dl/* (audio downloads from R2 under the lesson's title), /health (uptime monitor), /bot (the
+  // announcements bot's Telegram webhook, worker/bot.js) and POST /contact (the contact form); everything else is dist/.
   "main": "worker/index.js",
   "build": {
     "command": "node scripts/build.mjs"
@@ -15,7 +15,7 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     "binding": "ASSETS",
-    "run_worker_first": ["/dl/*", "/health", "/bot"]
+    "run_worker_first": ["/dl/*", "/health", "/bot", "/contact"]
   },
   // Workers Logs (free plan: 200,000 log lines a day, kept 3 days): the bot's and the timer's errors show under Observability.
   "observability": { "enabled": true },
@@ -25,6 +25,10 @@
   "vars": { "BOT_ADMINS": "5630072838,141014024" },
   "keep_vars": true,
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "yahyaaljabri-media" }],
+  // The contact form (POST /contact, worker/contact.js): mail goes out through Email Routing on yaljabri.com to the verified
+  // address in the secret CONTACT_TO; at most 3 messages a minute per visitor. Setup: docs/contact-form.md.
+  "send_email": [{ "name": "CONTACT" }],
+  "ratelimits": [{ "name": "CONTACT_RL", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }],
   // Timer: starts the Announcements bot (hourly) and the YouTube sync (05:47 Riyadh) on GitHub, which drops its own schedules.
   // Keep the times in step with JOBS in worker/index.js. Needs the secret GH_TOKEN (docs/announcements.md).
   "triggers": { "crons": ["17 * * * *", "47 2 * * *"] },

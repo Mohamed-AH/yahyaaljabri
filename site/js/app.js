@@ -1,5 +1,5 @@
 /* Browser app. Pages arrive pre-rendered (scripts/build.mjs); this script wires them up and handles client-side navigation. */
-import { init, setAnnouncements, todayRiyadh, state, byId, seriesById, secById, ic, safeYt, safeUrl, cleanQuery, oneOf, hashToPath, href, dur, fullTitle, esc, NAME, PAGE, SECTIONS } from "./core.js";
+import { CONTACT_MSG, init, setAnnouncements, todayRiyadh, state, byId, seriesById, secById, ic, safeYt, safeUrl, cleanQuery, oneOf, hashToPath, href, dur, fullTitle, esc, NAME, PAGE, SECTIONS } from "./core.js";
 import { resolve, searchResults, seriesInfo, seriesList, listenOrder, moreBtn, SERIES_PAGE, ogTitle, coverColor, speedLabel, SPEEDS } from "./views.js";
 
 const $ = s => document.querySelector(s);
@@ -25,6 +25,28 @@ function markNav(nav) {
   });
 }
 
+/* ───────── Contact form (/contact/): sent with fetch, answered in place; without JS the Worker redirects instead ───────── */
+function contactForm() {
+  const why = $(".cf-st.bad"), e = oneOf(new URLSearchParams(location.search).get("e"), ["name", "email", "message", "busy"]);
+  if (why && e) why.lastChild.textContent = " " + CONTACT_MSG[e];   // /contact/error/?e=… (no-JS answer): the page is pre-rendered with the general message
+  const f = $("#cf"), st = $("#cf-st"); if (!f || !st || f.dataset.on) return;
+  f.dataset.on = "1"; f.elements.t.value = String(Date.now());   // the Worker ignores forms filled in under 3 seconds (bots)
+  const btn = f.querySelector('button[type="submit"]');
+  const say = (k, cls) => { st.className = "cf-st " + cls; st.innerHTML = cls ? ic(cls === "ok" ? "circle-check" : "circle-alert", 20) + " " : ""; st.append(CONTACT_MSG[k] || k); };
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!f.reportValidity()) return;
+    btn.disabled = true; say("جارٍ الإرسال…", "");
+    try {
+      const r = await fetch("/contact", { method: "POST", headers: { accept: "application/json" }, body: new URLSearchParams(new FormData(f)) });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) { f.reset(); f.elements.t.value = String(Date.now()); say("sent", "ok"); }
+      else say(oneOf(j.error, ["name", "email", "message", "busy"], "fail"), "bad");
+    } catch { say("net", "bad"); }
+    btn.disabled = false; st.scrollIntoView({ block: "center" });
+  });
+}
+
 /* ───────── Router ───────── */
 let navigated = false;   // true after the first client-side navigation: enables autoplay for audio lessons the user clicked on
 export function go(url) { history.pushState(null, "", url); route(false); }
@@ -35,6 +57,7 @@ function route(initial) {
   if (!hydrated) { app.innerHTML = p.html; app.dataset.route = p.path; applyMeta(p); }
   markNav(p.nav);
   schedView();
+  contactForm();
   wire(p, !initial);
   if (!initial) {
     const h1 = app.querySelector("h1");

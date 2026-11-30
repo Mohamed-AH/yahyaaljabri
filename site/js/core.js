@@ -21,8 +21,13 @@ export const LINKS = [
   { t: "مجموعة الواتساب", s: "واتساب", k: "whatsapp", h: "https://chat.whatsapp.com/LqkA1Gvd8oZEbO3nsFWJWD" },   // as listed in the official channel's posts (t.me/jabiri/4615)
   { t: "كل حسابات الشيخ", s: "كل الحسابات", k: "link", h: "https://linkfly.to/Skhyahiaaljaberi" },
 ];
-/* «تواصل معنا» (footer): the address the team gave. Empty = no button. CONTACT_EMAIL in the build environment overrides it (previews). */
-export const CONTACT_EMAIL = ((typeof process !== "undefined" && process.env && process.env.CONTACT_EMAIL) || "contact@yaljabri.com").trim();
+/* «تواصل معنا»: the form at /contact/ posts to the Worker (worker/contact.js), which mails it to the team. Its answers, by error code. */
+export const CONTACT_MSG = {
+  sent: "وصلت رسالتك، جزاك الله خيرًا. سيصلك الرد على بريدك إن شاء الله.",
+  name: "اكتب اسمك.", email: "اكتب بريدًا إلكترونيًا صحيحًا ليصلك الرد عليه.", message: "الرسالة قصيرة جدًا، اكتب سؤالك أو ملاحظتك.",
+  busy: "أرسلت عدة رسائل في وقت قصير، حاول بعد دقيقة.", net: "تعذّر الاتصال، تحقق من الإنترنت ثم أعد المحاولة.",
+  fail: "تعذّر إرسال الرسالة الآن، حاول لاحقًا.",
+};
 
 /* ───────── Site structure ─────────  Every series belongs to one section (series.sec). Books are their own collection. */
 export const SECTIONS = [
@@ -160,7 +165,7 @@ export const isFlat = secId => seriesIn(secId).length === 1;   // a section with
 
 /* ───────── URLs (real paths, root-relative) ───────── */
 export const href = {
-  schedule: () => "/schedule/", home: () => "/", library: () => "/library/", books: () => "/books/", about: () => "/about/", announcements: () => "/announcements/", documents: () => "/tazkiyat/",
+  schedule: () => "/schedule/", home: () => "/", library: () => "/library/", books: () => "/books/", about: () => "/about/", announcements: () => "/announcements/", documents: () => "/tazkiyat/", contact: () => "/contact/",
   series: id => `/series/${encodeURIComponent(id)}/`,
   lesson: id => `/lesson/${encodeURIComponent(id)}/`,
   search: (qs = "") => "/search/" + qs,
