@@ -5,8 +5,9 @@ Series come from the title, with the same patterns as the Telegram audio (tools/
 of «شرح كتاب التوحيد» lands in the video series «شرح كتاب التوحيد» (id "v-tawhid", section «الدروس المرئية»).
 Values set manually in videos.db (series, subject, lesson_number, title_ar) always win.
 
-Included: CONFIRMED / MANUAL_APPROVED, plus REVIEW videos whose title or description names the Sheikh.
-Never included: MANUAL_REJECTED / REJECTED / REMOVED, and videos whose title names another scholar but not the Sheikh.
+Included (owner 2026-12-03: it is the Sheikh's own channel): every video, unless MANUAL_REJECTED / REJECTED / REMOVED,
+or its title names another speaker (a known scholar without the Sheikh, or «لفضيلة الشيخ …» someone else).
+MANUAL_APPROVED is always included.
 """
 import json, os, re, sqlite3, sys
 from datetime import date, datetime, timedelta
@@ -23,6 +24,14 @@ CHANNEL = "https://www.youtube.com/channel/UCxuTw0MBmEtEBFcsaPexdfg"
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 NAME = re.compile(r"يح[يى]ى?\s*(?:بن\s*[أا]حمد\s*)?(?:بن\s*سلمان\s*)?الجابري")
 OTHERS = [o for o in OTHER_SCHOLARS if o not in ("البخاري حفظه",)] + ["عبيد الجابري"]
+BY = re.compile(r"لفضيلة[^|،]{0,45}")   # "لفضيلة الشيخ X": the speaker. Any X but the Sheikh marks another speaker's video
+
+
+def other_speaker(title):
+    """True when the title names another scholar as speaker (a known name, or «لفضيلة الشيخ …» someone else)."""
+    t = tg_clean(title)
+    if any(o in title for o in OTHERS) and not NAME.search(t): return True
+    return any(not NAME.search(m.group(0)) for m in BY.finditer(t))
 
 # (series id, title, subject, description, matcher on the title) - the audio library's series, as video series
 SUBJECT = {"tafsir": "التفسير", "hadith": "الحديث", "aqeedah": "العقيدة", "fiqh": "الفقه", "khutab": "الخطب",
@@ -109,9 +118,8 @@ def main():
         title = (r["title_ar"] or "").strip() or r["title_original"]
         t = tg_clean(title)
         manual_ok = r["speaker_status"] == "MANUAL_APPROVED"
-        named = NAME.search(tg_clean(r["title_original"])) or NAME.search(tg_clean(r["description_original"] or ""))
-        other = any(o in r["title_original"] for o in OTHERS) and not NAME.search(tg_clean(r["title_original"]))
-        if not manual_ok and (other or not (r["speaker_status"] == "CONFIRMED" or named)):
+        # His own channel (owner 2026-12-03): every video is taken as his unless the title names another speaker
+        if not manual_ok and other_speaker(r["title_original"]):
             continue
         sid = None
         manual = (r["series"] or "").strip()
