@@ -39,8 +39,22 @@ for l in lessons:
         'duration': int(round(l['duration_min'] * 60)) if l.get('duration_min') and l.get('duration_exact') else 0,
     }.items() if v not in ('', None) or k == 'src'})
 
+# YouTube videos whose audio is hosted (tools/fetch_video_audio.py, owner 2026-12-03): audio lessons in the matching
+# audio series («محاضرات وكلمات» when there is none), linked to the video; id yt-<video id>
+media_path, cat_path = os.path.join(ROOT, 'site', 'data', 'media.json'), os.path.join(ROOT, 'site', 'catalogue.json')
+media = json.load(open(media_path, encoding='utf-8')) if os.path.exists(media_path) else {}
+catalogue = json.load(open(cat_path, encoding='utf-8')) if os.path.exists(cat_path) else {'lessons': []}
+from_video = 0
+for v in catalogue.get('lessons', []):
+    if f"https://www.youtube.com/watch?v={v['id']}" not in media: continue
+    vs = str(v.get('series') or '')
+    sid = MERGE.get(vs[2:], vs[2:]) if vs.startswith('v-') and vs[2:] in meta else 'lectures'
+    out_lessons.append({'id': 'yt-' + v['id'], 'title': v['title'], 'series': sid, 'kind': 'audio', 'src': '', 'yt': v['id'],
+                        'date': str(v.get('date') or ''), 'duration': v.get('duration') or 0})
+    from_video += 1
+
 used = collections.Counter(l['series'] for l in out_lessons)
 series = [{'id': sid, 'title': meta[sid][0], 'sec': meta[sid][1]} for sid in meta if used[sid]]
 lib = {'series': series, 'lessons': out_lessons, 'books': []}
 json.dump(lib, open(os.path.join(ROOT, 'site', 'data', 'library.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(f"{len(out_lessons)} lessons in {len(series)} series -> site/data/library.json; left out: {dict(skipped)}")
+print(f"{len(out_lessons)} lessons ({from_video} from YouTube videos) in {len(series)} series -> site/data/library.json; left out: {dict(skipped)}")
