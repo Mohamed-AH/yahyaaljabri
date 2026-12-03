@@ -2,7 +2,8 @@
 """ingest.py + build_catalogue.py against a fake YouTube Data API (no network, no key).   Usage: python tests/youtube_check.py
 
 Checks: the channel is found by its id; a lesson naming the Sheikh lands in the matching video series with its number;
-a video naming him only in the description is kept; another scholar's video, an unnamed one and a live stream are left out."""
+a video naming him only in the description is kept; an unnamed one is kept (his own
+channel); another scholar's video (a known name, or «لفضيلة الشيخ» someone else) and a live stream are left out."""
 import json, os, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -16,7 +17,8 @@ VIDEOS = [
     V("aaaaaaaaaa1", "شرح كتاب التوحيد الدرس 12 لفضيلة الشيخ يحيى بن أحمد الجابري"),
     V("aaaaaaaaaa2", "خطبة الجمعة: وجوب أداء الأمانة", "لفضيلة الشيخ الوالد يحيى بن أحمد الجابري حفظه الله"),
     V("aaaaaaaaaa3", "شرح الأصول الثلاثة للشيخ عبيد الجابري رحمه الله"),
-    V("aaaaaaaaaa4", "مقطع قصير"),
+    V("aaaaaaaaaa4", "خطبة الجمعة بعنوان - الاستقامة"),
+    V("aaaaaaaaaa6", "كلمة بعنوان: أنواع الكفر || لفضيلة الشيخ: حسين بن عبدالله العبدلي حفظه الله"),
     V("aaaaaaaaaa5", "بث مباشر: درس الشيخ يحيى الجابري", dur="P0D"),
 ]
 asked = []
@@ -59,7 +61,8 @@ def main():
     t("Sheikh's lesson in the video series with its number", L.get("aaaaaaaaaa1", {}).get("series") == "v-tawhid" and L["aaaaaaaaaa1"].get("n") == 12, L.get("aaaaaaaaaa1"))
     t("named in the description only: kept, as a khutbah", L.get("aaaaaaaaaa2", {}).get("series") == "v-khutab", L.get("aaaaaaaaaa2"))
     t("another scholar left out", "aaaaaaaaaa3" not in L)
-    t("unnamed video left out", "aaaaaaaaaa4" not in L)
+    t("unnamed video kept (his own channel)", L.get("aaaaaaaaaa4", {}).get("series") == "v-khutab", L.get("aaaaaaaaaa4"))
+    t("«لفضيلة الشيخ» someone else: left out", "aaaaaaaaaa6" not in L)
     t("live stream left out", "aaaaaaaaaa5" not in L)
     t("series are in the video section", all(s["sec"] == "duroos" for s in cat["series"]), cat["series"])
     t("title without the speaker suffix", L.get("aaaaaaaaaa1", {}).get("title") == "شرح كتاب التوحيد الدرس 12", L.get("aaaaaaaaaa1"))
