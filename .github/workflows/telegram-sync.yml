@@ -85,7 +85,7 @@ jobs:
         id: audio
         run: |
           if python tools/fetch_audio.py --dry-run 2>&1 | grep -q '^0 lessons'; then echo "No audio to fetch."; exit 0; fi
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null   # the runner's package list is stale without update (exit 100)
           python tools/fetch_audio.py --max-gb 4 || echo "::warning::Some audio could not be fetched; it is retried on the next run."
 
       - name: Anything to publish?
