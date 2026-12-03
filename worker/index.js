@@ -1,7 +1,8 @@
-/* Serves the static site (dist/, via the ASSETS binding) and three dynamic routes (/health and /bot are below):
+/* Serves the static site (dist/, via the ASSETS binding) and four dynamic routes (/health, /bot and /contact are below):
    /dl/<16 hex>?n=<title>  ->  R2 object audio/<hex>.m4a with Content-Disposition: attachment, so the lesson page's
    «تحميل» button saves the file under the lesson's title instead of opening it in a new tab (cross-origin `download` is ignored). */
 import { webhook } from "./bot.js";
+import { contact } from "./contact.js";
 
 const KEY = /^\/dl\/([0-9a-f]{16})$/;
 const BAD = /[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩/\\:*?"<>|]/g;
@@ -37,7 +38,8 @@ export async function health(env, fetcher = fetch) {
   let key = "";
   r.audio_bucket = await check(async () => (key = (await env.MEDIA.list({ prefix: "audio/", limit: 1 })).objects[0]?.key || ""));
   r.audio_public = key ? await check(async () => (await fetcher(`${MEDIA_HOST}/${key}`, { method: "HEAD", signal: t() })).ok) : "fail";
-  r.timer = env.GH_TOKEN ? "ok" : "no GH_TOKEN";   // informational: the bot and YouTube sync still have GitHub's own schedules
+  r.timer = env.GH_TOKEN ? "ok" : "no GH_TOKEN";
+  r.contact = !env.CONTACT ? "no CONTACT binding" : env.CONTACT_TO ? "ok" : "no CONTACT_TO";   // informational: the contact form's settings   // informational: the bot and YouTube sync still have GitHub's own schedules
   const ok = ["site", "data", "audio_bucket", "audio_public"].every(k => r[k] === "ok");
   return new Response(JSON.stringify({ ok, ...r, time: new Date().toISOString() }), { status: ok ? 200 : 503,
     headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
@@ -53,6 +55,7 @@ export default {
     const url = new URL(req.url), m = KEY.exec(url.pathname);
     if (url.pathname === "/health") return health(env);
     if (url.pathname === "/bot") return webhook(req, env, { dispatch });   // the announcements bot (Telegram webhook, worker/bot.js)
+    if (url.pathname === "/contact") return req.method === "POST" ? contact(req, env) : env.ASSETS.fetch(req);   // the contact form (worker/contact.js)
     if (!m) return env.ASSETS.fetch(req);
     if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
     const obj = await env.MEDIA.get(`audio/${m[1]}.m4a`);

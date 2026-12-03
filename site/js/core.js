@@ -1,5 +1,5 @@
 /* Shared by the browser app and the Node pre-renderer: constants, helpers, data model. No DOM access here. */
-import { ICONS } from "./icons.js";
+import { ICONS, BRANDS } from "./icons.js";
 
 /* Absolute base for link previews (og:image/og:url), canonical links and the sitemap: the site's domain (bought 2026-10-05).
    SITE_URL in the build environment overrides it. */
@@ -13,12 +13,21 @@ export const OFFICIAL_NAME = `${OFFICIAL_PRE} ${FULL_NAME}`;
 export const YT_CHANNEL = "https://www.youtube.com/channel/UCxuTw0MBmEtEBFcsaPexdfg";
 export const TG_CHANNEL = "https://t.me/jabiri";
 export const TG_CHANNEL_2 = "https://t.me/jabrih";
+/* The Sheikh's official accounts, in the order of the team's list. k = icon (BRANDS in icons.js, or a Lucide name), s = short label under the icon. */
 export const LINKS = [
-  { t: "قناة التيليجرام الرسمية", h: TG_CHANNEL }, { t: "قناة التيليجرام الثانية", h: TG_CHANNEL_2 },
-  { t: "مجموعة الواتساب", h: "https://chat.whatsapp.com/LqkA1Gvd8oZEbO3nsFWJWD" },   // as listed in the official channel's posts (t.me/jabiri/4615)
-  { t: "قناة يوتيوب", h: YT_CHANNEL }, { t: "تويتر", h: "https://twitter.com/Yahya_aljabri_1" },
-  { t: "فيسبوك", h: "https://www.facebook.com/share/1DMLjUVwWn/" }, { t: "كل الحسابات", h: "https://linkfly.to/Skhyahiaaljaberi" },
+  { t: "قناة التيليجرام الرسمية", s: "تيليجرام", k: "telegram", h: TG_CHANNEL }, { t: "قناة التيليجرام الثانية", s: "تيليجرام ٢", k: "telegram", h: TG_CHANNEL_2 },
+  { t: "قناة يوتيوب", s: "يوتيوب", k: "youtube", h: YT_CHANNEL }, { t: "حساب إكس (تويتر)", s: "إكس", k: "x-twitter", h: "https://twitter.com/Yahya_aljabri_1" },
+  { t: "صفحة فيسبوك", s: "فيسبوك", k: "facebook", h: "https://www.facebook.com/share/1DMLjUVwWn/" },
+  { t: "مجموعة الواتساب", s: "واتساب", k: "whatsapp", h: "https://chat.whatsapp.com/LqkA1Gvd8oZEbO3nsFWJWD" },   // as listed in the official channel's posts (t.me/jabiri/4615)
+  { t: "كل حسابات الشيخ", s: "كل الحسابات", k: "link", h: "https://linkfly.to/Skhyahiaaljaberi" },
 ];
+/* «تواصل معنا»: the form at /contact/ posts to the Worker (worker/contact.js), which mails it to the team. Its answers, by error code. */
+export const CONTACT_MSG = {
+  sent: "وصلت رسالتك، جزاك الله خيرًا. سيصلك الرد على بريدك إن شاء الله.",
+  name: "اكتب اسمك.", email: "اكتب بريدًا إلكترونيًا صحيحًا ليصلك الرد عليه.", message: "الرسالة قصيرة جدًا، اكتب سؤالك أو ملاحظتك.",
+  busy: "أرسلت عدة رسائل في وقت قصير، حاول بعد دقيقة.", net: "تعذّر الاتصال، تحقق من الإنترنت ثم أعد المحاولة.",
+  fail: "تعذّر إرسال الرسالة الآن، حاول لاحقًا.",
+};
 
 /* ───────── Site structure ─────────  Every series belongs to one section (series.sec). Books are their own collection. */
 export const SECTIONS = [
@@ -85,6 +94,10 @@ export function init(cat, lib = {}, bio = null, media = null) {
 
 /* ───────── Helpers ───────── */
 export const ic = (n, s = 20, cls = "") => `<svg class="ic ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[n] || ""}</svg>`;
+/* An account's icon: a filled brand mark, or a Lucide icon for the rest. */
+export const brand = (n, s = 22) => BRANDS[n] ? `<svg class="ic brand" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${BRANDS[n]}"/></svg>` : ic(n, s);
+/* The accounts as round icon links (footer, drawer). The full name is the accessible name and the tooltip. */
+export const socials = (cls = "") => `<ul class="soc ${cls}" role="list">${LINKS.map(x => `<li><a href="${x.h}" target="_blank" rel="noopener" aria-label="${x.t}" title="${x.t}" data-k="${x.k}"><span class="soc-i">${brand(x.k, 21)}</span><span class="soc-t">${x.s}</span></a></li>`).join("")}</ul>`;
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Arabic-insensitive search: drop tashkeel/tatweel, unify alef/ya/ta-marbuta, Arabic digits -> latin
 export const norm = s => String(s || "").toLowerCase()
@@ -152,7 +165,7 @@ export const isFlat = secId => seriesIn(secId).length === 1;   // a section with
 
 /* ───────── URLs (real paths, root-relative) ───────── */
 export const href = {
-  schedule: () => "/schedule/", home: () => "/", library: () => "/library/", books: () => "/books/", about: () => "/about/", announcements: () => "/announcements/", documents: () => "/tazkiyat/",
+  schedule: () => "/schedule/", home: () => "/", library: () => "/library/", books: () => "/books/", about: () => "/about/", announcements: () => "/announcements/", documents: () => "/tazkiyat/", contact: () => "/contact/",
   series: id => `/series/${encodeURIComponent(id)}/`,
   lesson: id => `/lesson/${encodeURIComponent(id)}/`,
   search: (qs = "") => "/search/" + qs,

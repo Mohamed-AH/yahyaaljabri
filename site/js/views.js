@@ -1,7 +1,7 @@
 /* Pure page renderers: every page is a function returning { html, title, description, path, jsonld, ... }.
    Used by scripts/build.mjs (pre-rendering to real static HTML) and by js/app.js (client-side navigation). */
 import {
-  SITE, NAME, NAME_FULL, OFFICIAL_PRE, FULL_NAME, ROLE, OFFICIAL_NAME, YT_CHANNEL, TG_CHANNEL, LINKS, SECTIONS, COVER, COVER_PALETTE, PAGE, MAXQ,
+  SITE, NAME, NAME_FULL, OFFICIAL_PRE, FULL_NAME, ROLE, OFFICIAL_NAME, YT_CHANNEL, TG_CHANNEL, LINKS, CONTACT_MSG, socials, SECTIONS, COVER, COVER_PALETTE, PAGE, MAXQ,
   state, byId, seriesById, secById, ic, esc, fmtNum, fmtYear, ldate, dur, isoDur, hours, dg, cleanQuery, oneOf, safeUrl, safeYt, safeLang, safeDecode, jsonLd,
   DOCS, SCHEDULE, todayRiyadh, kindIcon, useLabel, label, mainTitle, fullTitle, secOfSeries, secOfLesson, seriesOrder, lang, thumb, STAR, match, sectionCount, visible, isFlat, seriesIn, href, fmtDate,
 } from "./core.js";
@@ -416,6 +416,34 @@ function aboutPage() {
   });
 }
 
+/* «تواصل معنا»: a form posted to the Worker (worker/contact.js). Works without JS (303 to /contact/sent/ or /contact/error/);
+   with JS, app.js sends it with fetch and answers in place. Field limits match LIMITS in worker/contact.js. */
+const CF_ERR = ["name", "email", "message", "busy"];
+function contactPage(step = "", params = new URLSearchParams()) {
+  const c = crumbs(step ? [{ t: "تواصل معنا", h: href.contact() }, { t: step === "sent" ? "تم الإرسال" : "تعذّر الإرسال" }] : [{ t: "تواصل معنا" }]);
+  const err = step === "error" ? oneOf(params.get("e"), CF_ERR, "fail") : "";
+  const note = step === "sent" ? `<p class="cf-st ok" role="status">${ic("circle-check", 20)} ${CONTACT_MSG.sent}</p>`
+    : err ? `<p class="cf-st bad" role="alert">${ic("circle-alert", 20)} ${CONTACT_MSG[err]}</p>` : `<p class="cf-st" id="cf-st" role="status" aria-live="polite"></p>`;
+  const field = (id, label, input, hint = "") => `<div class="cf-f"><label for="cf-${id}">${label}</label>${input}${hint ? `<small id="cf-${id}-h">${hint}</small>` : ""}</div>`;
+  const form = step === "sent" ? `<p><a class="btn" href="${href.contact()}">${ic("send", 16)} إرسال رسالة أخرى</a> <a class="btn pri" href="/">العودة للرئيسية</a></p>`
+    : `<form class="cf" id="cf" action="/contact" method="post" accept-charset="utf-8">
+      <div class="cf-row">${field("name", "الاسم", `<input id="cf-name" name="name" type="text" required maxlength="80" autocomplete="name">`)}
+      ${field("email", "البريد الإلكتروني", `<input id="cf-email" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" aria-describedby="cf-email-h">`, "يصلك الرد عليه، ولا يُنشر.")}</div>
+      ${field("subject", 'الموضوع <span class="opt">(اختياري)</span>', `<input id="cf-subject" name="subject" type="text" maxlength="150">`)}
+      ${field("message", "الرسالة", `<textarea id="cf-message" name="message" required minlength="10" maxlength="5000" rows="7"></textarea>`)}
+      <div class="cf-hp" aria-hidden="true"><label>اترك هذا الحقل فارغًا <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="t" value="">
+      <div class="cf-go"><button type="submit" class="btn brass cf-send"><span class="cf-send-in">${ic("send", 18)} إرسال الرسالة</span></button></div>
+    </form>`;
+  return mkPage({
+    nav: "contact", path: step ? `/contact/${step}/` : href.contact(), noindex: !!step,
+    band: pageBand(c, `<span class="sec-ic" aria-hidden="true">${ic("mail", 34)}</span>`, "تواصل معنا", "لإرسال سؤال أو ملاحظة أو اقتراح إلى القائمين على الموقع الرسمي."),
+    html: `<div class="cf-wrap"><section class="cf-card" aria-label="نموذج التواصل">${note}${form}</section>
+      <aside class="cf-side"><h2 class="cf-h">حسابات الشيخ الرسمية</h2><p>للدروس والإعلانات أولًا بأول:</p>${socials("sm")}</aside></div>`,
+    title: withSite(step === "sent" ? "تم الإرسال" : "تواصل معنا"), description: `راسل القائمين على الموقع الرسمي ل${NAME_FULL.slice(1)}.`, jsonld: [c.ld],
+  });
+}
+
 export function notFoundPage() {
   return mkPage({ status: 404, noindex: true, nav: "", path: "/404.html", title: withSite("الصفحة غير موجودة"), description: "الصفحة المطلوبة غير موجودة.",
     html: `<div class="empty"><h1>الصفحة غير موجودة</h1><p><a class="btn pri" href="/">العودة للرئيسية</a> <a class="btn" href="/search/">البحث في المكتبة</a></p></div>` });
@@ -435,6 +463,8 @@ export function resolve(pathname, params = new URLSearchParams()) {
   else if (segs.length === 1 && a === "announcements") p = announcementsPage();
   else if (segs.length === 1 && a === "schedule" && SCHEDULE.items.length) p = schedulePage();
   else if (segs.length === 1 && a === "tazkiyat") p = documentsPage();
+  else if (segs.length === 1 && a === "contact") p = contactPage();
+  else if (segs.length === 2 && a === "contact" && (b === "sent" || b === "error")) p = contactPage(b, params);
   else if (segs.length === 1 && a === "search") p = searchPage(params);
   else if (segs.length === 2 && a === "section") p = sectionPage(b);
   else if (segs.length === 2 && a === "series") p = seriesPage(b);
@@ -450,7 +480,7 @@ const navItems = () => {
   return items;
 };
 const extraItems = () => [...(SCHEDULE.items.length ? [{ id: "schedule", t: "جدول الدروس", i: "calendar-days", h: href.schedule() }] : []), ...(state.ann.length ? [{ id: "announcements", t: "إعلانات الدروس", i: "calendar", h: href.announcements(), n: state.ann.length }] : []),
-  { id: "documents", t: "التزكيات والوصايا", i: "award", h: href.documents() }];
+  { id: "documents", t: "التزكيات والوصايا", i: "award", h: href.documents() }, { id: "contact", t: "تواصل معنا", i: "mail", h: href.contact() }];
 const cur = (nav, id) => nav === id ? ' class="on" aria-current="page"' : "";
 export function chromeTop(nav) {
   const items = navItems();
@@ -466,7 +496,7 @@ export function chromeTop(nav) {
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" aria-hidden="true">
     <div class="drawer-h"><span>القائمة</span><button type="button" class="icon-btn" id="drawer-x" aria-label="إغلاق">${ic("x", 21)}</button></div>
     <nav class="drawer-nav" id="drawer-nav" aria-label="القائمة">${drawerItems.map(x => `<a href="${x.h}" data-nav="${x.id}"${cur(nav, x.id)}>${ic(x.i, 21)}<span>${x.t}</span>${x.n ? `<small>${fmtNum(x.n)}</small>` : ""}</a>`).join("")}</nav>
-    <div class="drawer-f">${LINKS.slice(0, 3).map(x => `<a href="${x.h}" target="_blank" rel="noopener">${ic("external-link", 17)} ${x.t}</a>`).join("")}</div>
+    <div class="drawer-f"><span class="drawer-fh">حسابات الشيخ الرسمية</span>${socials("sm")}</div>
   </aside>`;
 }
 /* The docked player: one <audio> for the whole visit, so listening carries on while the visitor browses. Filled by app.js. */
@@ -486,11 +516,21 @@ export function chromeBottom(nav) {
   return `${dock()}<nav class="bottom" id="bottom" aria-label="التنقل السريع">${items.map(x => `<a class="bn${x.mid ? " mid" : ""}" href="${x.h}" data-nav="${x.id}"${nav === x.id ? ' aria-current="page"' : ""}><span class="bn-i">${ic(x.i, x.mid ? 24 : 22)}</span><span>${x.t}</span></a>`).join("")}
     <a class="bn" href="#" role="button" data-nav="more" id="bn-more"><span class="bn-i">${ic("menu", 22)}</span><span>المزيد</span></a></nav>`;
 }
-export const footer = () => `<footer class="foot"><div class="wrap">
-  <p class="foot-official"><span class="mark" aria-hidden="true">${STAR}</span><strong>${esc(OFFICIAL_NAME)} حفظه الله ورعاه</strong>${state.bio ? `، <a href="${href.about()}">عن الشيخ</a>` : ""}${SCHEDULE.items.length ? `، <a href="${href.schedule()}">جدول الدروس</a>` : ""}${state.ann.length ? `، <a href="${href.announcements()}">إعلانات الدروس</a>` : ""}، <a href="${href.documents()}">التزكيات والوصايا</a></p>
-  <p>المواد الصوتية مأخوذة من <a href="${TG_CHANNEL}" target="_blank" rel="noopener">قنوات الشيخ على تيليجرام</a>.</p>
-  <p class="foot-links">${LINKS.map(x => `<a href="${x.h}" target="_blank" rel="noopener">${x.t}</a>`).join("")}</p>
-  <p class="foot-up">آخر تحديث للفهرس: ${fmtDate(state.DB.updated)}</p></div></footer>`;
+/* Footer: a dark band like the header (star mark and name, the site's pages, the Sheikh's accounts, contact). */
+export const footer = () => {
+  const pages = [{ t: "كل الأقسام", h: href.library() }, ...(SCHEDULE.items.length ? [{ t: "جدول الدروس", h: href.schedule() }] : []), ...(state.ann.length ? [{ t: "إعلانات الدروس", h: href.announcements() }] : []),
+    ...(state.bio ? [{ t: "عن الشيخ", h: href.about() }] : []), { t: "التزكيات والوصايا", h: href.documents() }, { t: "البحث", h: href.search() }];
+  return `<footer class="foot band"><div class="wrap foot-in">
+  <div class="foot-id">
+    <a class="foot-brand" href="/"><span class="mark" aria-hidden="true">${STAR}</span><span><small>${OFFICIAL_PRE}</small><strong>${FULL_NAME}</strong><span class="hd">حفظه الله ورعاه</span></span></a>
+    <p class="foot-tag">دروس الشيخ ومحاضراته وخطبه في سلاسل مرتبة للاستماع والتحميل.</p>
+    <a class="btn brass foot-mail" href="${href.contact()}">${ic("mail", 18)} تواصل معنا</a>
+  </div>
+  <nav class="foot-col" aria-label="صفحات الموقع"><h2 class="foot-h">صفحات الموقع</h2><ul class="foot-pages" role="list">${pages.map(x => `<li><a href="${x.h}">${x.t}</a></li>`).join("")}</ul></nav>
+  <div class="foot-col foot-acc"><h2 class="foot-h">حسابات الشيخ الرسمية</h2>${socials()}</div>
+  </div>
+  <div class="foot-base"><div class="wrap foot-base-in"><p>المواد الصوتية مأخوذة من <a href="${TG_CHANNEL}" target="_blank" rel="noopener">قنوات الشيخ على تيليجرام</a>.</p><p>آخر تحديث للفهرس: ${fmtDate(state.DB.updated)}</p></div></div></footer>`;
+};
 
 export function headHtml(p) {
   const url = SITE + p.path;
