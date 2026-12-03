@@ -59,3 +59,18 @@ The build reads `media.json`. The lesson then shows the player and a download bu
 
 ## Moving the audio to the site's domain
 Connect `media.yaljabri.com` to the bucket (R2, bucket, *Settings*, *Custom Domains*), set `MEDIA_BASE=https://media.yaljabri.com` in `.env`, then run `python tools/fetch_audio.py --relink` and commit `site/data/media.json`. Only the links change; the files stay where they are, and the r2.dev address can be switched off afterwards.
+
+## Audio of the YouTube videos (2026-12-03)
+
+`tools/fetch_video_audio.py` takes the audio of the Sheikh's YouTube videos that have no Telegram audio (at least 5 minutes
+long; a Telegram lesson of the same series within 10 days and of the same length, or nearly the same length with a matching
+title, counts as the same recording). It converts and uploads like `fetch_audio.py` and records the file in `media.json`
+under `https://www.youtube.com/watch?v=<id>`; `tools/import_telegram.py` then adds an audio lesson `yt-<id>` to the matching
+audio series with a «مشاهدة على يوتيوب» link. Near matches (length within 10 %) are held: list them with
+`--dry-run --review-out file.md`, and decide them in `data/video_audio.json` (`{"skip": {"<id>": "why"}, "fetch": {"<id>": "why"}}`).
+
+YouTube refuses GitHub's servers, so it runs in Cloud Shell (with `.env` as for `fetch_audio.py`):
+
+    sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+    ~/venv/bin/pip install -q -U yt-dlp boto3
+    ~/venv/bin/python tools/fetch_video_audio.py --limit 40      # resumable; then send site/data/media.json
