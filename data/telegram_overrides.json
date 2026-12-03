@@ -826,5 +826,14 @@
   "publish": false,
   "same_as": "jabiri-707",
   "note": "duplicates audit 2026-11-30: same audio file (same sha256 in media.json) as jabiri-707, which stays; hidden"
+ },
+ "jabiri-4960": {
+  "same_as": "jabiri-4961",
+  "publish": false,
+  "note": "moshif 2026-12-03: same recording as jabiri-4961 (37:54, clearer), which stays; hidden"
+ },
+ "jabiri-4961": {
+  "title": "شرح تفسير ابن كثير، سورة البقرة من آية رقم ٢٥٨ إلى ٢٦٠",
+  "note": "2026-12-03: title without the appended name, as in the copy jabiri-4960"
  }
 }
