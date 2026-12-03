@@ -24,6 +24,7 @@ CHANNEL = "https://www.youtube.com/channel/UCxuTw0MBmEtEBFcsaPexdfg"
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 NAME = re.compile(r"يح[يى]ى?\s*(?:بن\s*[أا]حمد\s*)?(?:بن\s*سلمان\s*)?الجابري")
 OTHERS = [o for o in OTHER_SCHOLARS if o not in ("البخاري حفظه",)] + ["عبيد الجابري"]
+HELD = {"SGCbAxmrCgc"}   # owner 2026-12-03: held while the team sorts out which khutba this re-upload is
 BY = re.compile(r"لفضيلة[^|،]{0,45}")   # "لفضيلة الشيخ X": the speaker. Any X but the Sheikh marks another speaker's video
 
 
@@ -119,7 +120,7 @@ def main():
         t = tg_clean(title)
         manual_ok = r["speaker_status"] == "MANUAL_APPROVED"
         # His own channel (owner 2026-12-03): every video is taken as his unless the title names another speaker
-        if not manual_ok and other_speaker(r["title_original"]):
+        if r["youtube_id"] in HELD or (not manual_ok and other_speaker(r["title_original"])):
             continue
         sid = None
         manual = (r["series"] or "").strip()
