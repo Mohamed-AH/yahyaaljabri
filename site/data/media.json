@@ -15654,6 +15654,54 @@
   "duration": 1087,
   "src_size": 9043022
  },
+ "https://t.me/jabiri/4960": {
+  "url": "https://media.yaljabri.com/audio/e565e7b1af0999dc.m4a",
+  "key": "audio/e565e7b1af0999dc.m4a",
+  "sha256": "e565e7b1af0999dcbb6e4d20099d7c88019d0e6397cba85dd076ef0a399a0c32",
+  "size": 14203913,
+  "duration": 2285,
+  "src_size": 36996311
+ },
+ "https://t.me/jabiri/4961": {
+  "url": "https://media.yaljabri.com/audio/7aa8e973834ee78d.m4a",
+  "key": "audio/7aa8e973834ee78d.m4a",
+  "sha256": "7aa8e973834ee78d6cc4d2728905e634f40ada40ed2857067235b893cf738754",
+  "size": 14294377,
+  "duration": 2276,
+  "src_size": 56235522
+ },
+ "https://t.me/jabiri/4964": {
+  "url": "https://media.yaljabri.com/audio/882903d484754f05.m4a",
+  "key": "audio/882903d484754f05.m4a",
+  "sha256": "882903d484754f05d726ad3d130ff6ff568fc71f44adf4a844a2b3edcda08411",
+  "size": 12294038,
+  "duration": 1979,
+  "src_size": 16897822
+ },
+ "https://t.me/jabiri/4980": {
+  "url": "https://media.yaljabri.com/audio/965c6a1ddc6ef18e.m4a",
+  "key": "audio/965c6a1ddc6ef18e.m4a",
+  "sha256": "965c6a1ddc6ef18ea274a1fb1e676c012e7dca94adafb8026c53e45772a4537b",
+  "size": 23514621,
+  "duration": 3784,
+  "src_size": 32451717
+ },
+ "https://t.me/jabiri/4983": {
+  "url": "https://media.yaljabri.com/audio/f618aeaa072d67f9.m4a",
+  "key": "audio/f618aeaa072d67f9.m4a",
+  "sha256": "f618aeaa072d67f94c66a9b160a293f9d50c899adf0136385948836d613f3b5e",
+  "size": 20323274,
+  "duration": 3259,
+  "src_size": 80506674
+ },
+ "https://t.me/jabiri/4984": {
+  "url": "https://media.yaljabri.com/audio/b98b3df587c25146.m4a",
+  "key": "audio/b98b3df587c25146.m4a",
+  "sha256": "b98b3df587c25146c40eb69bfb6c715c8cd7a38e525f153b5e799334754e6d7a",
+  "size": 38244665,
+  "duration": 6118,
+  "src_size": 151093214
+ },
  "https://t.me/jabiri/499": {
   "url": "https://media.yaljabri.com/audio/38149c2bd8075f81.m4a",
   "key": "audio/38149c2bd8075f81.m4a",
