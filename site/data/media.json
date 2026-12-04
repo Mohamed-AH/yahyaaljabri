@@ -14944,6 +14944,14 @@
   "size": 7754364,
   "duration": 1283
  },
+ "https://t.me/jabiri/4589": {
+  "url": "https://media.yaljabri.com/audio/d46e5fdc5792119e.m4a",
+  "key": "audio/d46e5fdc5792119e.m4a",
+  "sha256": "d46e5fdc5792119e346ece947fcd01cdf9f6d611ee8cc65cb14b326f24bf3a7c",
+  "size": 10848478,
+  "duration": 1745,
+  "src_size": 192966294
+ },
  "https://t.me/jabiri/4598": {
   "url": "https://media.yaljabri.com/audio/2bb79a74f1b8ed9b.m4a",
   "key": "audio/2bb79a74f1b8ed9b.m4a",
@@ -15589,6 +15597,14 @@
   "size": 7497400,
   "duration": 1201,
   "src_size": 18241548
+ },
+ "https://t.me/jabiri/4894": {
+  "url": "https://media.yaljabri.com/audio/05e2c43cad101c7e.m4a",
+  "key": "audio/05e2c43cad101c7e.m4a",
+  "sha256": "05e2c43cad101c7ed162e76cf4c87e2065e7671eaff3ac944453fd7a22686653",
+  "size": 7369550,
+  "duration": 1182,
+  "src_size": 311225058
  },
  "https://t.me/jabiri/4934": {
   "url": "https://media.yaljabri.com/audio/cd75e6caa40f35ee.m4a",
