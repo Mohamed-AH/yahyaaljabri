@@ -144,5 +144,17 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         lib_file.write_bytes(saved)
 
+# video posts (owner 2026-12-04): a long video is a lesson, a clip or a copy of an audio is not
+import telegram_lessons as TL  # noqa: E402
+check("long video is a lesson", TL.is_media({"media_type": "video_file", "duration_seconds": 1182, "file_size": 311225058}))
+check("short clip is not", not TL.is_media({"media_type": "video_file", "duration_seconds": 245, "file_size": 9e6}))
+check("broken 1 KB video is not", not TL.is_media({"media_type": "video_file", "duration_seconds": 4875, "file_size": 1024}))
+L = lambda i, kind, mins, title="", d="2026-11-13": {"id": i, "kind": kind, "duration_min": mins, "title": title, "title_source": "",  # noqa: E731
+                                                      "date": d, "posts": [i], "flags": []}
+got = TL.merge_video_copies([L("jabiri-1", "audio_file", 19.70, "مسند الإمام أحمد"), L("jabiri-2", "video_file", 19.75), L("jabrih-3", "video_file", 30.0),
+                             L("jabiri-4", "video_file", 30.05), L("jabiri-5", "video_file", 19.72, "الأرجوزة الميئية", "2026-11-14")])
+check("video copies merge, other subjects stay", sorted(l["id"] for l in got) == ["jabiri-1", "jabiri-4", "jabiri-5"]
+      and got[0]["posts"] == ["jabiri-1", "jabiri-2"], [(l["id"], l["posts"]) for l in got])
+
 print(f"{ok} passed, {bad} failed")
 sys.exit(1 if bad else 0)

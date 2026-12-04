@@ -207,6 +207,19 @@ def is_audio(x):
     return x.get('media_type') in ('audio_file', 'voice_message') or (x.get('mime_type') or '').startswith('audio/')
 
 
+MIN_VIDEO = 300     # owner 2026-12-04: a lesson posted as a video (e.g. jabrih/6212) is a lesson too; shorter ones are clips
+
+
+def is_video(x):
+    """A video post long enough to be a lesson; its audio is taken from it (fetch_audio.convert drops the picture)."""
+    return (x.get('media_type') == 'video_file' or (not x.get('media_type') and (x.get('mime_type') or '').startswith('video/'))) \
+        and (x.get('duration_seconds') or 0) >= MIN_VIDEO and (x.get('file_size') or 0) >= 1e6
+
+
+def is_media(x):
+    return is_audio(x) or is_video(x)
+
+
 def links_of(x):
     t = x.get('text')
     return [] if isinstance(t, str) else [p.get('href') or p.get('text', '') for p in t
@@ -341,6 +354,35 @@ def merge_same_title(lessons):
     return out
 
 
+def same_subject(a, b):
+    """Titles that do not contradict each other: one is empty, or they share a word (jabiri/4325, another speaker's
+    video, is as long as an unrelated lesson of the Sheikh's)."""
+    w = lambda l: set(re.findall(r'[\u0621-\u064A]{3,}', clean(SPEAKER.sub('', l['title']))))  # noqa: E731
+    return not w(a) or not w(b) or bool(w(a) & w(b))
+
+
+def merge_video_copies(lessons):
+    """A video post is dropped when the same recording is already a lesson: an audio of the same length (within 15 s)
+    within 2 days, or the other channel's copy of the video (within 5 s; the channels re-encode, so sizes differ)."""
+    day = lambda l: datetime.fromisoformat(l['date'])  # noqa: E731
+    order = lambda l: (l['kind'] == 'video_file', CHANNELS.index(l['id'].rsplit('-', 1)[0]), l['date'])  # noqa: E731
+    kept = []
+    for l in sorted(lessons, key=order):
+        o = None
+        if l['kind'] == 'video_file' and l['duration_min']:
+            o = next((k for k in kept if k['duration_min'] and abs((day(k) - day(l)).days) <= 2
+                      and abs(k['duration_min'] - l['duration_min']) * 60 <= (5 if k['kind'] == 'video_file' else 15)
+                      and same_subject(k, l)), None)
+        if o:
+            o['posts'] = o['posts'] + l['posts']; o.setdefault('alt_copy', l['id'])
+            if not o['title'] and l['title']:
+                o['title'], o['title_source'] = l['title'], l['title_source']
+                o['flags'] = [f for f in o['flags'] if f != 'no title']
+            continue
+        kept.append(l)
+    return kept
+
+
 def link_post(x, ch):
     """A text post whose answer/recording is a link to an audio file elsewhere: a lesson whose own post is the description."""
     t = text_of(x)
@@ -371,7 +413,7 @@ def main():
         for x in msgs:
             if x.get('type') != 'message':
                 continue
-            if not is_audio(x):
+            if not is_media(x):
                 if text_of(x).strip() and not x.get('file'):
                     prev_text = x
                     if ch == QA_CHANNEL and any(AUDIO_LINK.match(u) for u in links_of(x)):
@@ -397,7 +439,7 @@ def main():
         for x in msgs:
             if x.get('type') != 'message':
                 continue
-            if is_audio(x):
+            if is_media(x):
                 last_audio = by_id[(ch, x['id'])]
                 continue
             t = text_of(x)
@@ -434,7 +476,7 @@ def main():
     lessons = []
     for g in merged.values():
         # primary copy: a real audio file with a known length beats a voice note; then the official channel
-        g.sort(key=lambda x: (x.get('media_type') != 'audio_file', not x.get('duration_seconds'), bool(x.get('_link')),
+        g.sort(key=lambda x: (x.get('media_type') != 'audio_file', is_video(x), not x.get('duration_seconds'), bool(x.get('_link')),
                               CHANNELS.index(x['_ch']), int(x['date_unixtime'])))
         main_post = g[0]
         dur, exact = length(main_post)
@@ -505,7 +547,7 @@ def main():
             'flags': flags,
             'caption': caps[0][:300] if caps else (good_ann[1][:300] if good_ann else ''),
         })
-    lessons = merge_same_title(lessons)
+    lessons = merge_video_copies(merge_same_title(lessons))
     lessons.sort(key=lambda l: l['date'])
     json.dump(lessons, open(f'{ROOT}/lessons.json', 'w'), ensure_ascii=False, indent=1)
     return posts, lessons
