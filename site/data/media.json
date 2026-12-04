@@ -19709,5 +19709,141 @@
   "size": 21559843,
   "duration": 7084,
   "src_size": 28339427
+ },
+ "https://www.youtube.com/watch?v=-vtmxtcJdKw": {
+  "url": "https://media.yaljabri.com/audio/c46c16b33a4f51f0.m4a",
+  "key": "audio/c46c16b33a4f51f0.m4a",
+  "sha256": "c46c16b33a4f51f0a1ad447fbe7b2ce1b5f043466915c29d4222c2c3cb30f356",
+  "size": 7501660,
+  "duration": 1202,
+  "src_size": 17892704
+ },
+ "https://www.youtube.com/watch?v=45nsDSOT2j8": {
+  "url": "https://media.yaljabri.com/audio/abe503cb82f92a2d.m4a",
+  "key": "audio/abe503cb82f92a2d.m4a",
+  "sha256": "abe503cb82f92a2ddce77a7ad125b8b842c8ae9834b9e94371324687a7b22fc1",
+  "size": 6221258,
+  "duration": 995,
+  "src_size": 20530417
+ },
+ "https://www.youtube.com/watch?v=4r8dyGnnJb8": {
+  "url": "https://media.yaljabri.com/audio/ea2bf72b40ce0fd0.m4a",
+  "key": "audio/ea2bf72b40ce0fd0.m4a",
+  "sha256": "ea2bf72b40ce0fd08283681f9f7b2f8fe6badeb9a54475ba93b98bbd606519c4",
+  "size": 5466785,
+  "duration": 872,
+  "src_size": 13908649
+ },
+ "https://www.youtube.com/watch?v=7GQFZynqF3o": {
+  "url": "https://media.yaljabri.com/audio/6d514bf4d52f7caa.m4a",
+  "key": "audio/6d514bf4d52f7caa.m4a",
+  "sha256": "6d514bf4d52f7caac2cf913e496092c7178792c2d4f7c535b542f368e48ac31a",
+  "size": 7867044,
+  "duration": 1259,
+  "src_size": 24398183
+ },
+ "https://www.youtube.com/watch?v=BdsyzhJ2Vxk": {
+  "url": "https://media.yaljabri.com/audio/310f832ac990a601.m4a",
+  "key": "audio/310f832ac990a601.m4a",
+  "sha256": "310f832ac990a6015a420f0ef58dcf74c8683af2f495395278ea3ba734122de7",
+  "size": 29803330,
+  "duration": 4802,
+  "src_size": 61335151
+ },
+ "https://www.youtube.com/watch?v=S9DA84tf7HE": {
+  "url": "https://media.yaljabri.com/audio/b9f8f2f830ebe4fb.m4a",
+  "key": "audio/b9f8f2f830ebe4fb.m4a",
+  "sha256": "b9f8f2f830ebe4fbc0056a4ae498d018d282890b4d35d408441cc38b2beea9b1",
+  "size": 7532159,
+  "duration": 1199,
+  "src_size": 19598657
+ },
+ "https://www.youtube.com/watch?v=SQkkLVvWPbo": {
+  "url": "https://media.yaljabri.com/audio/4d42f8c3d69d9ff8.m4a",
+  "key": "audio/4d42f8c3d69d9ff8.m4a",
+  "sha256": "4d42f8c3d69d9ff82002e120743eb099ca5b526791784189e12dc79e8ee8aad5",
+  "size": 6749716,
+  "duration": 1078,
+  "src_size": 21192714
+ },
+ "https://www.youtube.com/watch?v=UB8vhnx4VJE": {
+  "url": "https://media.yaljabri.com/audio/5691a5b1ceb98631.m4a",
+  "key": "audio/5691a5b1ceb98631.m4a",
+  "sha256": "5691a5b1ceb98631205732184ab224b1ceba8f9f016534ef39911d73c9f004eb",
+  "size": 24312755,
+  "duration": 3914,
+  "src_size": 47849824
+ },
+ "https://www.youtube.com/watch?v=Wk8v-XJ08j8": {
+  "url": "https://media.yaljabri.com/audio/5f8ae02ae83219a6.m4a",
+  "key": "audio/5f8ae02ae83219a6.m4a",
+  "sha256": "5f8ae02ae83219a638e16c20ba793aee52bf31a716767762e99d9264a1259690",
+  "size": 4317102,
+  "duration": 692,
+  "src_size": 10424967
+ },
+ "https://www.youtube.com/watch?v=dhM_AkS6vzQ": {
+  "url": "https://media.yaljabri.com/audio/07e9f8395eefa9c9.m4a",
+  "key": "audio/07e9f8395eefa9c9.m4a",
+  "sha256": "07e9f8395eefa9c99f13e0b2ed2cc8b1d158af8f7785d69d3a38ad7aa114e38c",
+  "size": 6628132,
+  "duration": 1062,
+  "src_size": 22143902
+ },
+ "https://www.youtube.com/watch?v=iCGuz5_GzUU": {
+  "url": "https://media.yaljabri.com/audio/283a815e0bee050a.m4a",
+  "key": "audio/283a815e0bee050a.m4a",
+  "sha256": "283a815e0bee050a07357d2e22ec8e088aa7969db2de6cc65993835b7eba8a40",
+  "size": 6821111,
+  "duration": 1087,
+  "src_size": 23833927
+ },
+ "https://www.youtube.com/watch?v=lp0uIXCiQyI": {
+  "url": "https://media.yaljabri.com/audio/ed9f4689e1e509c7.m4a",
+  "key": "audio/ed9f4689e1e509c7.m4a",
+  "sha256": "ed9f4689e1e509c7e44fa540680fe7ed763a6fe80e074cc36f6341eb495fec50",
+  "size": 7964432,
+  "duration": 1278,
+  "src_size": 19003006
+ },
+ "https://www.youtube.com/watch?v=oSgjofnDeKI": {
+  "url": "https://media.yaljabri.com/audio/373b8395f700cae8.m4a",
+  "key": "audio/373b8395f700cae8.m4a",
+  "sha256": "373b8395f700cae8a216887258c437b0657e884d91c06469856ef86ec20912b3",
+  "size": 8406395,
+  "duration": 1348,
+  "src_size": 19974862
+ },
+ "https://www.youtube.com/watch?v=prRz8t3mFqQ": {
+  "url": "https://media.yaljabri.com/audio/993dd7ccfb476cf6.m4a",
+  "key": "audio/993dd7ccfb476cf6.m4a",
+  "sha256": "993dd7ccfb476cf6edbc0e85bfd8bd45e6b083dc66af8122c3d418f5180f440a",
+  "size": 5609546,
+  "duration": 894,
+  "src_size": 19634805
+ },
+ "https://www.youtube.com/watch?v=sMS31lNxSXc": {
+  "url": "https://media.yaljabri.com/audio/65d25b9fa5425f0a.m4a",
+  "key": "audio/65d25b9fa5425f0a.m4a",
+  "sha256": "65d25b9fa5425f0a6a61bfa90f217c52b9cfe7fb76e3163ff49536ec04d2f612",
+  "size": 5615812,
+  "duration": 894,
+  "src_size": 18963558
+ },
+ "https://www.youtube.com/watch?v=tcdkQijhxa8": {
+  "url": "https://media.yaljabri.com/audio/6572cfdc4fa100f4.m4a",
+  "key": "audio/6572cfdc4fa100f4.m4a",
+  "sha256": "6572cfdc4fa100f494f13e44ad86e7540c2f51c849af96abb957bd98da60c336",
+  "size": 7473989,
+  "duration": 1203,
+  "src_size": 20629267
+ },
+ "https://www.youtube.com/watch?v=zrEuWC4ivUs": {
+  "url": "https://media.yaljabri.com/audio/10a2c053d1d771e9.m4a",
+  "key": "audio/10a2c053d1d771e9.m4a",
+  "sha256": "10a2c053d1d771e982fa89222f21e1c033ade05c2f8a11977664bed43a7ac4bb",
+  "size": 7655610,
+  "duration": 1221,
+  "src_size": 25368256
  }
 }

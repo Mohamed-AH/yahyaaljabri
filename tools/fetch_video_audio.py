@@ -9,7 +9,8 @@ Needs yt-dlp, ffmpeg and boto3, and the R2 settings of tools/fetch_audio.py (.en
 ("Sign in to confirm you're not a bot"), so this runs where YouTube answers, e.g. Cloud Shell.
 
 A video gets audio when it is at least MIN_SECONDS long and no Telegram lesson matches it (a lesson of the same series
-within DAYS days, lengths within 6 s, or within a minute with a matching title). A near match (length within 10 %) is not
+within DAYS days, lengths within 6 s, or within a minute with a matching title; or a lesson of any series within
+14 days whose title names the same talk, since a Telegram «خطبتا الجمعة» holds both khutbas and the video only one). A near match (length within 10 %) is not
 fetched but listed for a person (data/video_audio.json "skip" / "fetch" decide it). The file is converted exactly like
 the Telegram audio and recorded in media.json under https://www.youtube.com/watch?v=<id>; tools/import_telegram.py
 then adds it to the library as an audio lesson in the matching audio series (id yt-<video id>).
@@ -58,15 +59,23 @@ def same_talk(v, a):
     return diff <= max(60, 0.03 * v["duration"]) and bool(w1 and w2) and len(w1 & w2) / min(len(w1), len(w2)) >= 0.5
 
 
+def same_title(v, a):
+    """The video's title and the Telegram lesson's name the same talk (the Telegram copy may hold both khutbas, so any length)."""
+    w1, w2 = words(v["title"]), words(a["title"])
+    return len(w1) >= 2 and len(w2) >= 2 and len(w1 & w2) / min(len(w1), len(w2)) >= 0.5
+
+
 def classify(catalogue, library, decisions=None):
     """-> (wanted, near): videos to fetch, and near matches [(video, telegram lesson)] held for a person."""
     decisions = decisions or {}
     skip, force = decisions.get("skip", {}), decisions.get("fetch", {})
     known = {s["id"] for s in library["series"]}
-    by_day = {}
+    by_day, any_series = {}, {}
     for a in library["lessons"]:
+        if a["id"].startswith("yt-"): continue          # our own earlier imports from videos
         d = _day(a.get("date"))
         if d and a.get("duration"): by_day.setdefault((a["series"], d), []).append(a)
+        if d: any_series.setdefault(d, []).append(a)
 
     wanted, near = [], []
     for v in catalogue["lessons"]:
@@ -76,6 +85,7 @@ def classify(catalogue, library, decisions=None):
         sid = audio_series(v.get("series"), known)
         around = lambda n: (a for k in range(-n, n + 1) for a in by_day.get((sid, d + timedelta(days=k)), []))  # noqa: E731
         if any(same_talk(v, a) for a in around(DAYS)): continue
+        if any(same_title(v, a) for k in range(-14, 15) for a in any_series.get(d + timedelta(days=k), [])): continue
         close = [a for a in around(DAYS) if abs(a["duration"] - secs) <= 0.10 * secs]
         if close: near.append((v, min(close, key=lambda a: abs(a["duration"] - secs)))); continue
         wanted.append(v)

@@ -45,8 +45,10 @@ media_path, cat_path = os.path.join(ROOT, 'site', 'data', 'media.json'), os.path
 media = json.load(open(media_path, encoding='utf-8')) if os.path.exists(media_path) else {}
 catalogue = json.load(open(cat_path, encoding='utf-8')) if os.path.exists(cat_path) else {'lessons': []}
 from_video = 0
+va_path = os.path.join(ROOT, 'data', 'video_audio.json')   # {"skip": {"<video id>": "why"}}: already on Telegram
+va_skip = (json.load(open(va_path, encoding='utf-8')) if os.path.exists(va_path) else {}).get('skip', {})
 for v in catalogue.get('lessons', []):
-    if f"https://www.youtube.com/watch?v={v['id']}" not in media: continue
+    if f"https://www.youtube.com/watch?v={v['id']}" not in media or v['id'] in va_skip: continue
     vs = str(v.get('series') or '')
     sid = MERGE.get(vs[2:], vs[2:]) if vs.startswith('v-') and vs[2:] in meta else 'lectures'
     out_lessons.append({'id': 'yt-' + v['id'], 'title': v['title'], 'series': sid, 'kind': 'audio', 'src': '', 'yt': v['id'],
