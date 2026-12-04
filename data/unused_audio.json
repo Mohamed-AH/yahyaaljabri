@@ -1,0 +1,66 @@
+[
+ {
+  "source": "https://t.me/jabiri/2042",
+  "lesson": "jabiri-2042",
+  "why": "moshif 2026-10-27: remove, the Telegram file is only 2 seconds",
+  "key": "audio/391e6070e1afb0a8.m4a",
+  "url": "https://media.yaljabri.com/audio/391e6070e1afb0a8.m4a",
+  "size": 14267
+ },
+ {
+  "source": "https://t.me/jabiri/4960",
+  "lesson": "jabiri-4960",
+  "why": "moshif 2026-12-03: same recording as jabiri-4961 (37:54, clearer), which stays; hidden",
+  "key": "audio/e565e7b1af0999dc.m4a",
+  "url": "https://media.yaljabri.com/audio/e565e7b1af0999dc.m4a",
+  "size": 14203913
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=-vtmxtcJdKw",
+  "lesson": "yt--vtmxtcJdKw",
+  "why": "2026-12-04: same khutba as jabiri-4887 (الحذر من تضليل المضلين)",
+  "key": "audio/c46c16b33a4f51f0.m4a",
+  "url": "https://media.yaljabri.com/audio/c46c16b33a4f51f0.m4a",
+  "size": 7501660
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=7GQFZynqF3o",
+  "lesson": "yt-7GQFZynqF3o",
+  "why": "2026-12-04: first khutba of jabiri-4336 (تدبر آيات الوعد والوعيد)",
+  "key": "audio/6d514bf4d52f7caa.m4a",
+  "url": "https://media.yaljabri.com/audio/6d514bf4d52f7caa.m4a",
+  "size": 7867044
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=S9DA84tf7HE",
+  "lesson": "yt-S9DA84tf7HE",
+  "why": "2026-12-04: first khutba of jabiri-4721 (التحذير من عقيدة الحوثيين)",
+  "key": "audio/b9f8f2f830ebe4fb.m4a",
+  "url": "https://media.yaljabri.com/audio/b9f8f2f830ebe4fb.m4a",
+  "size": 7532159
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=SQkkLVvWPbo",
+  "lesson": "yt-SQkkLVvWPbo",
+  "why": "2026-12-04: first khutba of jabiri-4007 (فضل الزواج وحسن العشرة)",
+  "key": "audio/4d42f8c3d69d9ff8.m4a",
+  "url": "https://media.yaljabri.com/audio/4d42f8c3d69d9ff8.m4a",
+  "size": 6749716
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=lp0uIXCiQyI",
+  "lesson": "yt-lp0uIXCiQyI",
+  "why": "2026-12-04: same as jabiri-4581 (خطر الحوثيين)",
+  "key": "audio/ed9f4689e1e509c7.m4a",
+  "url": "https://media.yaljabri.com/audio/ed9f4689e1e509c7.m4a",
+  "size": 7964432
+ },
+ {
+  "source": "https://www.youtube.com/watch?v=prRz8t3mFqQ",
+  "lesson": "yt-prRz8t3mFqQ",
+  "why": "2026-12-04: first khutba of jabiri-3249 (النزاهة والأمانة ومحاربة الفساد)",
+  "key": "audio/993dd7ccfb476cf6.m4a",
+  "url": "https://media.yaljabri.com/audio/993dd7ccfb476cf6.m4a",
+  "size": 5609546
+ }
+]
