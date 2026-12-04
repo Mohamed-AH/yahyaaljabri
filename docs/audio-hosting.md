@@ -60,7 +60,20 @@ The build reads `media.json`. The lesson then shows the player and a download bu
 ## Moving the audio to the site's domain
 Connect `media.yaljabri.com` to the bucket (R2, bucket, *Settings*, *Custom Domains*), set `MEDIA_BASE=https://media.yaljabri.com` in `.env`, then run `python tools/fetch_audio.py --relink` and commit `site/data/media.json`. Only the links change; the files stay where they are, and the r2.dev address can be switched off afterwards.
 
-## Audio of the YouTube videos (2026-12-03)
+## Lessons posted as Telegram videos (2026-12-04)
+
+A video post of at least 5 minutes (e.g. t.me/jabrih/6212) is a lesson like an audio post: `tools/telegram_lessons.py`
+reads it (`is_video`), and `fetch_audio.py` downloads the video and keeps only its sound (`convert` uses `-vn`), so the
+daily sync hosts it with no extra step. Shorter clips are left out. A video is dropped as a copy when the same recording
+is already a lesson (an audio of the same length within 15 s and 2 days, or the other channel's video within 5 s;
+`merge_video_copies`). A video with no caption and no describing post has no title and waits for a person like any
+untitled lesson (`data/telegram_overrides.json`). Review of the first 12: `/mnt/project-files/review/telegram-videos-2026-12-04.md`.
+
+## Audio of the YouTube videos (2026-12-03, retired 2026-12-04)
+
+**Retired:** the owner meant Telegram video posts (above), not YouTube. The 11 lessons already made from YouTube videos
+stay (owner 2026-12-04); do not run `fetch_video_audio.py` again.
+
 
 `tools/fetch_video_audio.py` takes the audio of the Sheikh's YouTube videos that have no Telegram audio (at least 5 minutes
 long; a Telegram lesson of the same series within 10 days and of the same length, or nearly the same length with a matching

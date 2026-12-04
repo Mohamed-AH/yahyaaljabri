@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Audio of the Sheikh's YouTube videos that have no Telegram audio -> R2 -> site/data/media.json (owner 2026-12-03).
 
+RETIRED 2026-12-04: the owner meant Telegram video posts (telegram_lessons.is_video). The 11 lessons it made stay;
+do not run it again.
+
     python tools/fetch_video_audio.py --dry-run          # what would be fetched, and the uncertain matches held for review
     python tools/fetch_video_audio.py --limit 3          # try a few
     python tools/fetch_video_audio.py                    # all of them (resumable: run again to continue)
