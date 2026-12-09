@@ -30,7 +30,10 @@ use it; anyone else is told their Telegram id, so the owner can add them.
    - *Variables* → `BOT_ADMINS` = the Telegram user ids allowed to post, comma-separated. To get someone's id, they send the bot any message. On the next run the bot replies with their id, and you add it here.
 3. **Actions** tab → *Announcements bot* → *Run workflow* once to check it. After that it runs every hour.
 4. The timer. GitHub skips most of its own scheduled runs, so the site's Cloudflare Worker starts the bot every hour (and the
-   YouTube sync daily at 05:47 Riyadh), using cron triggers in `wrangler.jsonc` (free plan). It needs one token:
+   YouTube sync daily at 05:47 and the Telegram sync at 06:35 Riyadh) with **one** cron trigger in `wrangler.jsonc`
+   (`17,35,47 * * * *`, since 2026-12-09, so other Workers keep their cron slots): `jobsAt()` in `worker/index.js` picks
+   the job by the time. Each deploy sets the trigger from `wrangler.jsonc`, so don't add or edit cron triggers in the
+   dashboard. It needs one token:
    - GitHub → profile picture → **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
      Name `yaljabri-timer`, an expiry date (put a reminder to renew it), *Only select repositories* → `yahyaaljabri`,
      *Repository permissions* → **Actions: Read and write**. Nothing else.
