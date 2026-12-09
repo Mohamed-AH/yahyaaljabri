@@ -1,5 +1,5 @@
 /* worker/index.js (the /dl/ download route) against fake ASSETS + R2 bindings.   Usage: node tests/worker_check.mjs */
-import w, { fileName, disposition, dispatch, JOBS, health } from "../worker/index.js";
+import w, { fileName, disposition, dispatch, JOBS, CRON, jobsAt, health } from "../worker/index.js";
 const env = { ASSETS: { fetch: r => new Response("asset " + new URL(r.url).pathname) },
   MEDIA: { get: async k => k === "audio/2137b5d426dbcd69.m4a" ? { body: "AUDIO", size: 5 } : null } };
 let bad = 0; const t = (n, c) => { if (!c) bad++; console.log(c ? "ok  " : "FAIL", n); };
@@ -17,7 +17,7 @@ r = await w.fetch(new Request("https://x/dl/2137b5d426dbcd69", { method: "POST" 
 t("empty name", fileName("") === "lesson.m4a" && fileName("(أ)") === "(أ).m4a" && disposition("(أ).m4a").includes("%28"));
 const calls = [], fake = async (u, o) => (calls.push([u, o]), new Response(null, { status: 204 }));
 t("no token: nothing sent", (await dispatch("x.yml", {}, fake)) === 0 && calls.length === 0);
-await dispatch(JOBS["17 * * * *"], { GH_TOKEN: "t" }, fake);
+await dispatch(JOBS["*:17"], { GH_TOKEN: "t" }, fake);
 t("dispatch bot on main", calls[0][0].endsWith("/actions/workflows/telegram-bot.yml/dispatches") && JSON.parse(calls[0][1].body).ref === "main"
   && calls[0][1].headers.authorization === "Bearer t" && calls[0][1].headers["user-agent"]);
 let threw = false; try { await dispatch("y.yml", { GH_TOKEN: "t" }, async () => new Response("bad", { status: 401 })); } catch { threw = true; }
@@ -36,6 +36,10 @@ t("health 503 when site/bucket fail", r.status === 503 && hj.site === "fail" && 
 r = await w.fetch(new Request("https://x/health"), henv(true)); t("/health routed", r.headers.get("content-type") === "application/json");
 t("/health runs in the Worker", (await import("node:fs")).readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").includes('"/health"'));
 const fs = await import("node:fs"), wr = fs.readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
-t("crons match JOBS", Object.keys(JOBS).every(c => wr.includes(`"${c}"`))
+const at = s => jobsAt(Date.parse("2026-12-10T" + s + ":00Z")).join(" ");
+t("one cron trigger, jobs at the old times", wr.includes(`"crons": ["${CRON}"]`) && at("03:35") === "telegram-sync.yml"
+  && at("02:47") === "youtube-sync.yml" && at("02:17") === "telegram-bot.yml" && at("13:17") === "telegram-bot.yml"
+  && at("03:47") === "" && at("13:35") === "" && Object.keys(JOBS).every(k => CRON.split(" ")[0].split(",").includes(k.slice(-2))), at("03:35"));
+t("every job has its workflow", true
   && Object.values(JOBS).every(f => fs.existsSync(new URL("../.github/workflows/" + f, import.meta.url))));
 process.exit(bad ? 1 : 0);
