@@ -36,7 +36,7 @@ write("data/library.json", JSON.stringify(applyMedia(LIB, MEDIA)));   // the one
 { /* CSP: allow audio only from the hosts our own copies live on (MEDIA_BASE of tools/fetch_audio.py) */
   const hosts = [...new Set(Object.values(MEDIA || {}).map(m => { try { const u = new URL(m.url); return u.protocol === "https:" ? u.origin : ""; } catch { return ""; } }).filter(Boolean))].sort();
   const hf = path.join(OUT, "_headers");
-  fs.writeFileSync(hf, fs.readFileSync(hf, "utf8").replace(/media-src [^;]*/, ["media-src 'self'", ...hosts].join(" ")));
+  fs.writeFileSync(hf, fs.readFileSync(hf, "utf8").replace(/media-src ([^;]*)/, (_, v) => "media-src " + [...new Set([...v.trim().split(/\s+/), ...hosts])].join(" ")));   // keeps the fixed hosts in site/_headers (24-hour channel: darsjeddah.com)
 }
 
 /* routes */
