@@ -30,6 +30,7 @@ Tests (Playwright + axe-core; `CHROMIUM=/path/to/chromium` to use an installed b
 
 ```bash
 node tests/e2e.mjs http://localhost:8000 && node tests/xss_check.mjs http://localhost:8000 && node tests/a11y_check.mjs http://localhost:8000
+node tests/stats_check.mjs http://localhost:8000   # anonymous visit counting (Worker + browser; build with MEDIA_JSON as below)
 node tests/bot_check.mjs   # the announcements bot against a fake Telegram API
 # the docked player, with hosted audio faked for the Bukhari series:
 MEDIA_JSON=tests/fixtures/media.json node scripts/build.mjs && node tests/player_check.mjs http://localhost:8000   # rebuild without MEDIA_JSON afterwards

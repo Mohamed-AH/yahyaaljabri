@@ -3,6 +3,7 @@
    «تحميل» button saves the file under the lesson's title instead of opening it in a new tab (cross-origin `download` is ignored). */
 import { webhook } from "./bot.js";
 import { contact } from "./contact.js";
+import { events, log } from "./stats.js";
 
 const KEY = /^\/dl\/([0-9a-f]{16})$/;
 const BAD = /[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩/\\:*?"<>|]/g;
@@ -61,11 +62,17 @@ export default {
     const url = new URL(req.url), m = KEY.exec(url.pathname);
     if (url.pathname === "/health") return health(env);
     if (url.pathname === "/bot") return webhook(req, env, { dispatch });   // the announcements bot (Telegram webhook, worker/bot.js)
-    if (url.pathname === "/contact") return req.method === "POST" ? contact(req, env) : env.ASSETS.fetch(req);   // the contact form (worker/contact.js)
+    if (url.pathname === "/e") return events(req, env);   // anonymous visit counting (worker/stats.js)
+    if (url.pathname === "/contact") {   // the contact form (worker/contact.js)
+      if (req.method !== "POST") return env.ASSETS.fetch(req);
+      const r = await contact(req, env); const sent = r.status === 200 || (r.headers.get("location") || "").includes("/sent/");
+      log(env, req, "c", "contact", sent ? "sent" : "refused", r.status); return r;
+    }
     if (!m) return env.ASSETS.fetch(req);
     if (req.method !== "GET" && req.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
     const obj = await env.MEDIA.get(`audio/${m[1]}.m4a`);
     if (!obj) return new Response("not found", { status: 404 });
+    if (req.method === "GET") log(env, req, "dl", m[1]);   // counted by file (media.json maps it to the lesson)
     return new Response(req.method === "HEAD" ? null : obj.body, { headers: {
       "content-type": "audio/mp4", "content-length": String(obj.size), "content-disposition": disposition(fileName(url.searchParams.get("n"))),
       "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });

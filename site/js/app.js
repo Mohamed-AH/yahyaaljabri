@@ -1,11 +1,21 @@
 /* Browser app. Pages arrive pre-rendered (scripts/build.mjs); this script wires them up and handles client-side navigation. */
 import { CONTACT_MSG, init, setAnnouncements, todayRiyadh, state, byId, seriesById, secById, ic, safeYt, safeUrl, cleanQuery, oneOf, hashToPath, href, dur, fullTitle, esc, NAME, PAGE, SECTIONS } from "./core.js";
+import { track, onFlush } from "./stats.js";
 import { resolve, searchResults, seriesInfo, seriesList, listenOrder, moreBtn, SERIES_PAGE, ogTitle, coverColor, speedLabel, SPEEDS } from "./views.js";
 
 const $ = s => document.querySelector(s);
 const app = $("#app"), live = $("#sr-live");
 const debounce = (f, ms = 160) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
 const SECIDS = SECTIONS.map(s => s.id);
+
+/* Anonymous counting (stats.js, docs/stats.md): a search is counted once the visitor stops typing for a moment, not per key */
+let searchHeld = null, searchTimer = 0;
+function searched(where, q, n) {
+  clearTimeout(searchTimer); searchHeld = q ? [where, q, n] : null;
+  if (searchHeld) searchTimer = setTimeout(sendSearch, 2500);
+}
+function sendSearch() { clearTimeout(searchTimer); if (searchHeld) track("s", ...searchHeld); searchHeld = null; }
+onFlush(sendSearch);
 
 /* ───────── Meta (kept in sync on client-side navigation) ───────── */
 function applyMeta(p) {
@@ -60,6 +70,8 @@ function route(initial) {
   schedView();
   contactForm();
   wire(p, !initial);
+  sendSearch();
+  track("v", p.status === 404 ? location.pathname : p.path, p.status === 404 ? "404" : "");
   if (!initial) {
     const h1 = app.querySelector("h1");
     if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
@@ -124,6 +136,7 @@ function wireSeries(id) {
     r = seriesList(info, st);
     count.textContent = nfmt.format(r.count) + " درسًا";
     out.innerHTML = r.html + (r.more ? moreBtn(r.count - st.shown) : "");
+    if (st.q) searched(id, st.q, r.count);
   };
   out.addEventListener("click", e => { if (e.target.closest("#more")) { st.shown += SERIES_PAGE; paint(); $("#more")?.focus(); } });
   const again = () => { st.shown = SERIES_PAGE; paint(); };
@@ -161,6 +174,7 @@ function wireSearch() {
   const paint = () => {
     const r = searchResults(st);
     count.textContent = r.count ? `${nfmt.format(r.count)} نتيجة` : "";
+    searched("site", st.q, r.count);
     out.innerHTML = r.html + (r.more ? `<button type="button" class="more" id="more">عرض المزيد</button>` : "");
     const m = $("#more"); if (m) m.onclick = () => { st.shown += PAGE; paint(); m.blur(); };
     const sp = new URLSearchParams(); if (st.q) sp.set("q", st.q); if (st.sec) sp.set("sec", st.sec); if (st.sort !== "new") sp.set("sort", st.sort);
@@ -174,7 +188,7 @@ function wireSearch() {
 }
 
 function wireLesson(w, byNavigation) {
-  $("#share")?.addEventListener("click", e => { navigator.clipboard?.writeText(location.href); e.currentTarget.innerHTML = ic("check", 17) + " تم النسخ"; });
+  $("#share")?.addEventListener("click", e => { track("sh", w.id || location.pathname); navigator.clipboard?.writeText(location.href); e.currentTarget.innerHTML = ic("check", 17) + " تم النسخ"; });
 
   const lite = $(".player.lite");   // YouTube is only loaded when the visitor presses play (faster, more private)
   if (lite) lite.querySelector(".lite-play").addEventListener("click", () => {
@@ -203,7 +217,17 @@ function wireLesson(w, byNavigation) {
    Lesson pages drive it; it keeps playing while the visitor browses, remembers where each lesson stopped (this browser only),
    moves on to the next lesson of the series, and shows on the lock screen (Media Session). */
 const aud = $("#d-aud"), dock = $("#dock");
-const P = { l: null, retried: false, rate: 1 };
+const P = { l: null, retried: false, rate: 1, auto: false, counted: false, marks: new Set(), at: -1 };
+/* counting: one "play" per lesson loaded, the 25/50/90% marks, and the seconds heard (sent with the next batch) */
+const heard = Object.create(null);
+onFlush(() => { for (const id in heard) { const s = heard[id]; delete heard[id]; if (s >= 1) track("h", id, "", s); } });
+function counted() {
+  const l = P.l; if (!l) return;
+  const t = aud.currentTime || 0, d = fin(aud.duration) || l.duration || 0;
+  if (!aud.paused && P.at >= 0 && t > P.at && t - P.at < 3) heard[l.id] = (heard[l.id] || 0) + (t - P.at);
+  P.at = aud.paused ? -1 : t;
+  if (d) for (const m of [25, 50, 90]) if (t / d * 100 >= m && !P.marks.has(m)) { P.marks.add(m); track("m", l.id, "", m); }
+}
 /* localStorage, read once per key and kept in memory (series lists ask about hundreds of lessons at a time) */
 const store = { m: new Map(),
   get(k, d) { if (this.m.has(k)) return this.m.get(k) ?? d; let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch {} this.m.set(k, v); return v ?? d; },
@@ -257,7 +281,7 @@ function jump(l, pageFollows) {   // play l from where it stopped; when the visi
 function load(l, play = true, at = 0) {
   if (P.l !== l) {
     remember(true);
-    P.l = l; P.retried = false;
+    P.l = l; P.retried = false; P.counted = false; P.marks = new Set(); P.at = -1;
     follow(l);
     const li = store.get("lastIn", {}); li[l.series] = l.id; store.set("lastIn", li);
     aud.src = safeUrl(l.src); aud.dataset.alt = l.src_alt ? safeUrl(l.src_alt) : "";
@@ -299,7 +323,9 @@ function paint() {
   lp.querySelectorAll(".speeds button").forEach(b => { const on = +b.dataset.v === P.rate; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
 }
 let lastSave = 0;
-aud.addEventListener("timeupdate", () => { paint(); if (Date.now() - lastSave > 5000) { lastSave = Date.now(); remember(); } });
+aud.addEventListener("playing", () => { if (P.l && !P.counted) { P.counted = true; track("p", P.l.id, P.auto ? "next" : ""); } P.auto = false; });
+aud.addEventListener("seeking", () => { P.at = -1; });
+aud.addEventListener("timeupdate", () => { counted(); paint(); if (Date.now() - lastSave > 5000) { lastSave = Date.now(); remember(); } });
 ["play", "pause", "loadedmetadata", "ratechange"].forEach(ev => aud.addEventListener(ev, paint));
 aud.addEventListener("pause", () => remember(true));
 aud.addEventListener("ended", () => {
@@ -307,6 +333,7 @@ aud.addEventListener("ended", () => {
   remember(true); markDone(done);
   const n = nextInQueue();
   if (!n) return paint();
+  P.auto = true;
   jump(n, true);   // the visitor is on the finished lesson's page: follow along
 });
 aud.addEventListener("error", () => {   // our copy failed: try the original; a transient failure: retry once; then say so
@@ -314,6 +341,7 @@ aud.addEventListener("error", () => {   // our copy failed: try the original; a 
   const t = aud.currentTime;
   if (aud.dataset.alt && aud.src !== aud.dataset.alt) { aud.src = aud.dataset.alt; aud.load(); aud.currentTime = t; aud.play().catch(() => {}); return; }
   if (!P.retried) { P.retried = true; setTimeout(() => { aud.load(); aud.currentTime = t; aud.play().catch(() => {}); }, 1500); return; }
+  track("x", P.l.id, "", aud.error?.code || 0);
   $("#d-sub").textContent = "تعذّر تشغيل هذا التسجيل الآن";
   const lp = $("#lp"); if (lp && lp.dataset.id === P.l.id && !$(".ap-err")) lp.insertAdjacentHTML("beforeend", `<p class="ap-err" role="alert">تعذّر تشغيل هذا التسجيل الآن. حاول مرة أخرى لاحقًا.</p>`);
 });

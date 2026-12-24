@@ -531,7 +531,7 @@ export const footer = () => {
   <nav class="foot-col" aria-label="صفحات الموقع"><h2 class="foot-h">صفحات الموقع</h2><ul class="foot-pages" role="list">${pages.map(x => `<li><a href="${x.h}">${x.t}</a></li>`).join("")}</ul></nav>
   <div class="foot-col foot-acc"><h2 class="foot-h">حسابات الشيخ الرسمية</h2>${socials()}</div>
   </div>
-  <div class="foot-base"><div class="wrap foot-base-in"><p>المواد الصوتية مأخوذة من <a href="${TG_CHANNEL}" target="_blank" rel="noopener">قنوات الشيخ على تيليجرام</a>.</p><p>آخر تحديث للفهرس: ${fmtDate(state.DB.updated)}</p></div></div></footer>`;
+  <div class="foot-base"><div class="wrap foot-base-in"><p>المواد الصوتية مأخوذة من <a href="${TG_CHANNEL}" target="_blank" rel="noopener">قنوات الشيخ على تيليجرام</a>.</p><p>آخر تحديث للفهرس: ${fmtDate(state.DB.updated)}</p><p class="foot-stats">يُحصي الموقع الزيارات والاستماع إحصاءً عامًّا لا يُعرِّف بأحد، لتحسين خدماته.</p></div></div></footer>`;
 };
 
 export function headHtml(p) {
