@@ -31,6 +31,27 @@ r = await contact(form(good, json), { ...env, CONTACT_RL: { limit: async () => (
 r = await contact(form(good, json), { ...env, CONTACT: { send: async () => { throw new Error("x"); } } }, { Message }); t("send error -> fail", (await r.json()).error === "send");
 r = await contact(new Request("https://yaljabri.com/contact"), env); t("GET -> 405", r.status === 405);
 r = await w.fetch(new Request("https://yaljabri.com/contact"), env); t("GET via index -> assets", (await r.text()) === "asset /contact");
+// links in the name or subject (the spam of 2026-12-30 put them there); a link in the message itself is fine
+for (const [k, val] of [["name", "Dear http://yaljabri.com/fekal0911 Owner"], ["subject", "Hello yaljabri.com/x Webmaster"], ["name", "www.spam.example"], ["subject", "visit cheap-pills.shop"]]) {
+  r = await contact(form({ ...good, [k]: val }, json), env, { Message }); t(`link in ${k} -> link`, (await r.json()).error === "link");
+}
+r = await contact(form({ ...good, message: "السلام عليكم، انظر https://yaljabri.com/series/riyad/ جزاكم الله خيرًا" }, json), env, { Message }); t("link in message allowed", (await r.json()).ok === true);
+r = await contact(form({ ...good, name: "أبو عبد الله م. الحربي", subject: "سؤال عن الدرس ٣.٢" }, json), env, { Message }); t("dots without a link allowed", (await r.json()).ok === true);
+// Turnstile: off until both keys are set; then a token is needed and siteverify decides
+const calls = []; const verify = ok => async (u, o) => { calls.push({ u, body: Object.fromEntries(o.body) }); return new Response(JSON.stringify({ success: ok })); };
+const ts = { ...env, TURNSTILE_SITEKEY: "0xSITE", TURNSTILE_SECRET: "0xSECRET" };
+const cfg = async e => (await (await w.fetch(new Request("https://yaljabri.com/contact?cfg"), e)).json()).turnstile;
+t("cfg: off without keys", (await cfg(env)) === "" && (await cfg({ ...env, TURNSTILE_SITEKEY: "0xSITE" })) === "");
+t("cfg: site key once both set", (await cfg(ts)) === "0xSITE");
+let k = sent.length;
+r = await contact(form({ ...good, "cf-turnstile-response": "x" }, json), { ...env, TURNSTILE_SECRET: "0xSECRET" }, { Message, fetch: verify(false) }); t("secret alone: not enforced", (await r.json()).ok && calls.length === 0 && sent.length === k + 1);
+k = sent.length;
+r = await contact(form(good, json), ts, { Message, fetch: verify(true) }); t("on, no token -> captcha", (await r.json()).error === "captcha" && calls.length === 0 && sent.length === k);
+r = await contact(form(good), ts, { Message, fetch: verify(true) }); t("on, no JS -> /contact/error/?e=captcha", r.headers.get("location") === "/contact/error/?e=captcha");
+r = await contact(form({ ...good, "cf-turnstile-response": "bad" }, json), ts, { Message, fetch: verify(false) }); t("on, rejected token -> captcha", (await r.json()).error === "captcha" && sent.length === k);
+r = await contact(form({ ...good, "cf-turnstile-response": "tok" }, { ...json, "cf-connecting-ip": "1.2.3.4" }), ts, { Message, fetch: verify(true) });
+const c = calls.at(-1); t("on, good token -> sent", (await r.json()).ok && sent.length === k + 1 && c.u.includes("challenges.cloudflare.com/turnstile/v0/siteverify") && c.body.secret === "0xSECRET" && c.body.response === "tok" && c.body.remoteip === "1.2.3.4");
+r = await contact(form({ ...good, "cf-turnstile-response": "tok" }, json), ts, { Message, fetch: async () => { throw new Error("down"); } }); t("siteverify down -> captcha, not sent", (await r.json()).error === "captcha" && sent.length === k + 1);
 const v = validate({ name: "أ‮ب\r\nس", email: "a@b.co", message: "x".repeat(6000) }).v;
 t("cleans name, caps message", v.name === "أب س" && v.message.length === 5000);
 t("long lines wrapped", mime({ v, to: "o@e.org" }).split("\r\n").every(l => l.length <= 998));

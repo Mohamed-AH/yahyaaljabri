@@ -26,22 +26,46 @@ function markNav(nav) {
 }
 
 /* ───────── Contact form (/contact/): sent with fetch, answered in place; without JS the Worker redirects instead ───────── */
+const CF_ERR = ["name", "email", "message", "busy", "link", "captcha"];
+/* Cloudflare Turnstile, only when the Worker has its keys (GET /contact?cfg). The script is loaded on the first visit to the form;
+   "interaction-only" keeps the widget hidden unless Cloudflare wants the visitor to tick a box. */
+let tsKey = null, tsLoad = null;
+const turnstileKey = () => tsKey !== null ? Promise.resolve(tsKey)
+  : fetch("/contact?cfg", { headers: { accept: "application/json" } }).then(r => r.json()).then(j => (tsKey = typeof j.turnstile === "string" && /^[\w-]{1,100}$/.test(j.turnstile) ? j.turnstile : "")).catch(() => "");
+const turnstileJs = () => tsLoad || (tsLoad = new Promise((ok, no) => {
+  if (window.turnstile) return ok(window.turnstile);
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = () => (window.turnstile ? ok(window.turnstile) : no()); s.onerror = () => { tsLoad = null; no(); }; document.head.append(s);
+}));
 function contactForm() {
-  const why = $(".cf-st.bad"), e = oneOf(new URLSearchParams(location.search).get("e"), ["name", "email", "message", "busy"]);
+  const why = $(".cf-st.bad"), e = oneOf(new URLSearchParams(location.search).get("e"), CF_ERR);
   if (why && e) why.lastChild.textContent = " " + CONTACT_MSG[e];   // /contact/error/?e=… (no-JS answer): the page is pre-rendered with the general message
   const f = $("#cf"), st = $("#cf-st"); if (!f || !st || f.dataset.on) return;
   f.dataset.on = "1"; f.elements.t.value = String(Date.now());   // the Worker ignores forms filled in under 3 seconds (bots)
   const btn = f.querySelector('button[type="submit"]');
   const say = (k, cls) => { st.className = "cf-st " + cls; st.innerHTML = cls ? ic(cls === "ok" ? "circle-check" : "circle-alert", 20) + " " : ""; st.append(CONTACT_MSG[k] || k); };
+  let ts = null, widget;   // the Turnstile API and this form's widget id, once rendered
+  const resetTs = () => { if (ts) try { ts.reset(widget); } catch {} };
+  turnstileKey().then(key => key && turnstileJs().then(api => {
+    const box = $("#cf-ts"); if (!box || !box.isConnected) return;
+    ts = api; widget = api.render(box, { sitekey: key, appearance: "interaction-only", language: "ar", action: "contact",
+      theme: isDark() ? "dark" : "light", "refresh-expired": "auto" });
+  }).catch(() => say("captcha", "bad")));
   f.addEventListener("submit", async e => {
     e.preventDefault();
     if (!f.reportValidity()) return;
     btn.disabled = true; say("جارٍ الإرسال…", "");
+    if (tsKey) {   // wait up to 15 s for the widget's token (it may still be checking, or want a tick)
+      let tries = 60; while (!(ts && ts.getResponse(widget)) && tries--) await new Promise(r => setTimeout(r, 250));
+      if (!(ts && ts.getResponse(widget))) { say("wait", "bad"); btn.disabled = false; return; }
+    }
     try {
-      const r = await fetch("/contact", { method: "POST", headers: { accept: "application/json" }, body: new URLSearchParams(new FormData(f)) });
+      const body = new URLSearchParams(new FormData(f)); if (tsKey) body.set("cf-turnstile-response", ts.getResponse(widget));
+      const r = await fetch("/contact", { method: "POST", headers: { accept: "application/json" }, body });
       const j = await r.json().catch(() => ({}));
+      if (j.ok || j.error === "captcha") resetTs();   // the token was used (it is good for one message only)
       if (j.ok) { f.reset(); f.elements.t.value = String(Date.now()); say("sent", "ok"); }
-      else { const k = oneOf(j.error, ["name", "email", "message", "busy"], "fail"); say(k, "bad");
+      else { const k = oneOf(j.error, CF_ERR, "fail"); say(k, "bad");
         if (k === "fail") st.append(` (${String(j.error || r.status).slice(0, 12)}${j.detail ? ": " + String(j.detail).slice(0, 160) : ""})`); }   // the reason, for whoever sets up the form
     } catch { say("net", "bad"); }
     btn.disabled = false; st.scrollIntoView({ block: "center" });

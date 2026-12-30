@@ -420,7 +420,7 @@ function aboutPage() {
 
 /* «تواصل معنا»: a form posted to the Worker (worker/contact.js). Works without JS (303 to /contact/sent/ or /contact/error/);
    with JS, app.js sends it with fetch and answers in place. Field limits match LIMITS in worker/contact.js. */
-const CF_ERR = ["name", "email", "message", "busy"];
+const CF_ERR = ["name", "email", "message", "busy", "link", "captcha"];
 function contactPage(step = "", params = new URLSearchParams()) {
   const c = crumbs(step ? [{ t: "تواصل معنا", h: href.contact() }, { t: step === "sent" ? "تم الإرسال" : "تعذّر الإرسال" }] : [{ t: "تواصل معنا" }]);
   const err = step === "error" ? oneOf(params.get("e"), CF_ERR, "fail") : "";
@@ -435,6 +435,7 @@ function contactPage(step = "", params = new URLSearchParams()) {
       ${field("message", "الرسالة", `<textarea id="cf-message" name="message" required minlength="10" maxlength="5000" rows="7"></textarea>`)}
       <div class="cf-hp" aria-hidden="true"><label>اترك هذا الحقل فارغًا <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
       <input type="hidden" name="t" value="">
+      <div class="cf-ts" id="cf-ts"></div>
       <div class="cf-go"><button type="submit" class="btn brass cf-send"><span class="cf-send-in">${ic("send", 18)} إرسال الرسالة</span></button></div>
     </form>`;
   return mkPage({

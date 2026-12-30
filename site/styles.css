@@ -379,6 +379,8 @@ body.has-dock{padding-bottom:80px}
 .cf-go .cf-send{display:inline-block;padding:11px 26px;font-size:16px;text-align:center}
 .cf-send-in{display:inline-flex;align-items:center;gap:8px}
 .cf-go .cf-send:disabled{opacity:.6;cursor:wait}
+.cf-ts:empty{display:none}
+.cf-ts{margin:0 0 16px}
 .cf-st:empty{display:none}
 .cf-st{display:flex;align-items:center;gap:8px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--hover);font-weight:500}
 .cf-st.ok{background:#e6f2ea;color:#14532d}
