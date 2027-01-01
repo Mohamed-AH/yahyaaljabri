@@ -161,11 +161,21 @@ def name_title(fn):
     return clean(stem)
 
 
+BARE_KHUTBA = re.compile(r'^(?:خطبة|خطبتا)\s+(?:ال)?جمعة$')
+
+
 def caption_title(t):
-    """First line of a caption that actually names the lesson (channel boilerplate like «جديد الدروس» is skipped)."""
-    for line in (t or '').split('\n'):
-        c = clean(line).strip(' -:.*#')
-        if len(c) >= 6 and not re.match(r'^(فضيلة|لفضيلة|مع فضيلة|الشيخ|جامع|مسجد|http|يحي|قناة|رابط|اشترك|انشر|حفظه الله|وفقه الله)', c) and not JUNK_CAPTION.match(c):
+    """First line of a caption that actually names the lesson (channel boilerplate like «جديد الدروس» is skipped).
+    A bare «خطبة الجمعة» heading takes the subject on the next line (jabiri-5040: «خطبة الجمعة / نصرة الشعب اليمني …»)."""
+    lines = [clean(line).strip(' -:.*#') for line in (t or '').split('\n')]
+    ok = lambda c: len(c) >= 6 and not re.match(r'^(فضيلة|لفضيلة|مع فضيلة|الشيخ|جامع|مسجد|http|يحي|قناة|رابط|اشترك|انشر|حفظه الله|وفقه الله)', c) \
+        and not JUNK_CAPTION.match(c)  # noqa: E731
+    for i, c in enumerate(lines):
+        if ok(c):
+            if BARE_KHUTBA.match(c):
+                sub = next((n for n in lines[i + 1:] if ok(n) and not hijri(n) and not re.search(r'[٠-٩0-9]{4}', n)), '')
+                if sub and not BARE_KHUTBA.match(sub):
+                    c = c + ': ' + sub.rstrip('.')
             return c[:160]
     return ''
 
@@ -336,7 +346,8 @@ SPEAKER = re.compile(r'(فضيلة|الشيخ|الوالد|يحيى|يحي|بن|
 
 
 def merge_same_title(lessons):
-    key = lambda l: re.sub(r'[^\u0621-\u064A0-9٠-٩]', '', SPEAKER.sub('', l['title']))
+    # a khutba's subject taken from the caption (caption_title) does not count: two uploads of one khutba stay two lessons, as before
+    key = lambda l: re.sub(r'[^\u0621-\u064A0-9٠-٩]', '', SPEAKER.sub('', re.sub(r'^((?:خطبة|خطبتا)\s+(?:ال)?جمعة): .*', r'\1', l['title'])))
     out, seen = [], {}
     for l in sorted(lessons, key=lambda l: l['date']):
         k = key(l)
