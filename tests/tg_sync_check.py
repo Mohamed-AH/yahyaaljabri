@@ -156,5 +156,9 @@ got = TL.merge_video_copies([L("jabiri-1", "audio_file", 19.70, "مسند الإ
 check("video copies merge, other subjects stay", sorted(l["id"] for l in got) == ["jabiri-1", "jabiri-4", "jabiri-5"]
       and got[0]["posts"] == ["jabiri-1", "jabiri-2"], [(l["id"], l["posts"]) for l in got])
 
+check("khutba caption: subject from the next line", TL.caption_title("خطبة الجمعة\n\n نصرة الشعب اليمني.\n\nفضيلة الشيخ الوالد\n🗓️ ٢٣ رجب ١٤٤٨هـ")
+      == "خطبة الجمعة: نصرة الشعب اليمني", TL.caption_title("خطبة الجمعة\n\n نصرة الشعب اليمني."))
+check("khutba caption without a subject stays", TL.caption_title("خطبة الجمعة\n\nفضيلة الشيخ الوالد\n🗓️ ٢٣ رجب ١٤٤٨هـ") == "خطبة الجمعة")
+
 print(f"{ok} passed, {bad} failed")
 sys.exit(1 if bad else 0)
